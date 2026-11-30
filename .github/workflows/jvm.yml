@@ -29,6 +29,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify the release tag points to a commit on main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
       - name: Setup JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
