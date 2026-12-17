@@ -105,6 +105,8 @@ export function generateEntity(
             writer.writeLine(`} & Record<PropertyKey, number>`)
             break
           case "string":
+            writer.writeLine(`} & Record<string, string>`)
+            break
           case "number":
           case "boolean":
           case "object":
