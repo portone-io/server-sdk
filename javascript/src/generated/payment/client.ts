@@ -27,6 +27,10 @@ import type { Country } from "../../generated/common/Country"
 import type { Currency } from "../../generated/common/Currency"
 import type { CustomerInput } from "../../generated/common/CustomerInput"
 import type { DiscountAmountExceedsTotalAmountError } from "../../generated/payment/DiscountAmountExceedsTotalAmountError"
+import type { EscrowDelivery } from "../../generated/payment/EscrowDelivery"
+import type { EscrowDetails } from "../../generated/payment/EscrowDetails"
+import type { EscrowDirectDeliveryInput } from "../../generated/payment/EscrowDirectDeliveryInput"
+import type { EscrowShipmentInput } from "../../generated/payment/EscrowShipmentInput"
 import type { ForbiddenError } from "../../generated/common/ForbiddenError"
 import type { GetAllPaymentEventsByCursorResponse } from "../../generated/payment/GetAllPaymentEventsByCursorResponse"
 import type { GetAllPaymentsByCursorResponse } from "../../generated/payment/GetAllPaymentsByCursorResponse"
@@ -853,6 +857,210 @@ export function PaymentClient(init: PortOneClientInit): PaymentClient {
 			}
 			return response.json()
 		},
+		acceptEscrowCancellation: async (
+			options: {
+				paymentId: string,
+				storeId?: string,
+				idempotencyKey: string,
+				reason?: string,
+			}
+		): Promise<EscrowDetails> => {
+			const {
+				paymentId,
+				storeId,
+				idempotencyKey,
+				reason,
+			} = options
+			const requestBody = JSON.stringify({
+				storeId: storeId ?? init.storeId,
+				idempotencyKey,
+				reason,
+			})
+			const response = await fetch(
+				new URL(`/payments/${encodePathParameter(paymentId)}/escrow/cancel`, baseUrl),
+				{
+					method: "POST",
+					headers: {
+						Authorization: `PortOne ${secret}`,
+						"User-Agent": USER_AGENT,
+					},
+					body: requestBody,
+				},
+			)
+			if (!response.ok) {
+				throw new AcceptEscrowCancellationError(await response.json())
+			}
+			return response.json()
+		},
+		resendEscrowConfirmation: async (
+			options: {
+				paymentId: string,
+				storeId?: string,
+				email?: string,
+			}
+		): Promise<EscrowDetails> => {
+			const {
+				paymentId,
+				storeId,
+				email,
+			} = options
+			const requestBody = JSON.stringify({
+				storeId: storeId ?? init.storeId,
+				email,
+			})
+			const response = await fetch(
+				new URL(`/payments/${encodePathParameter(paymentId)}/escrow/confirm-request`, baseUrl),
+				{
+					method: "POST",
+					headers: {
+						Authorization: `PortOne ${secret}`,
+						"User-Agent": USER_AGENT,
+					},
+					body: requestBody,
+				},
+			)
+			if (!response.ok) {
+				throw new ResendEscrowConfirmationError(await response.json())
+			}
+			return response.json()
+		},
+		registerEscrowDelivery: async (
+			options: {
+				paymentId: string,
+				storeId?: string,
+				productId: string,
+				shipment?: EscrowShipmentInput,
+				direct?: EscrowDirectDeliveryInput,
+			}
+		): Promise<EscrowDelivery> => {
+			const {
+				paymentId,
+				storeId,
+				productId,
+				shipment,
+				direct,
+			} = options
+			const requestBody = JSON.stringify({
+				storeId: storeId ?? init.storeId,
+				productId,
+				shipment,
+				direct,
+			})
+			const response = await fetch(
+				new URL(`/payments/${encodePathParameter(paymentId)}/escrow/deliveries`, baseUrl),
+				{
+					method: "POST",
+					headers: {
+						Authorization: `PortOne ${secret}`,
+						"User-Agent": USER_AGENT,
+					},
+					body: requestBody,
+				},
+			)
+			if (!response.ok) {
+				throw new RegisterEscrowDeliveryError(await response.json())
+			}
+			return response.json()
+		},
+		getEscrowDelivery: async (
+			options: {
+				paymentId: string,
+				deliveryId: string,
+				storeId?: string,
+			}
+		): Promise<EscrowDelivery> => {
+			const {
+				paymentId,
+				deliveryId,
+				storeId,
+			} = options
+			const query = [
+				["storeId", storeId],
+			]
+				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
+				.join("&")
+			const response = await fetch(
+				new URL(`/payments/${encodePathParameter(paymentId)}/escrow/deliveries/${encodePathParameter(deliveryId)}?${query}`, baseUrl),
+				{
+					method: "GET",
+					headers: {
+						Authorization: `PortOne ${secret}`,
+						"User-Agent": USER_AGENT,
+					},
+				},
+			)
+			if (!response.ok) {
+				throw new GetEscrowDeliveryError(await response.json())
+			}
+			return response.json()
+		},
+		modifyEscrowDelivery: async (
+			options: {
+				paymentId: string,
+				deliveryId: string,
+				storeId?: string,
+				shipment?: EscrowShipmentInput,
+				direct?: EscrowDirectDeliveryInput,
+			}
+		): Promise<EscrowDelivery> => {
+			const {
+				paymentId,
+				deliveryId,
+				storeId,
+				shipment,
+				direct,
+			} = options
+			const requestBody = JSON.stringify({
+				storeId: storeId ?? init.storeId,
+				shipment,
+				direct,
+			})
+			const response = await fetch(
+				new URL(`/payments/${encodePathParameter(paymentId)}/escrow/deliveries/${encodePathParameter(deliveryId)}`, baseUrl),
+				{
+					method: "PATCH",
+					headers: {
+						Authorization: `PortOne ${secret}`,
+						"User-Agent": USER_AGENT,
+					},
+					body: requestBody,
+				},
+			)
+			if (!response.ok) {
+				throw new ModifyEscrowDeliveryError(await response.json())
+			}
+			return response.json()
+		},
+		getEscrowDetails: async (
+			options: {
+				paymentId: string,
+				storeId?: string,
+			}
+		): Promise<EscrowDetails> => {
+			const {
+				paymentId,
+				storeId,
+			} = options
+			const query = [
+				["storeId", storeId],
+			]
+				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
+				.join("&")
+			const response = await fetch(
+				new URL(`/payments/${encodePathParameter(paymentId)}/escrow?${query}`, baseUrl),
+				{
+					method: "GET",
+					headers: {
+						Authorization: `PortOne ${secret}`,
+						"User-Agent": USER_AGENT,
+					},
+				},
+			)
+			if (!response.ok) {
+				throw new GetEscrowDetailsError(await response.json())
+			}
+			return response.json()
+		},
 		billingKey: BillingKeyClient(init),
 		cashReceipt: CashReceiptClient(init),
 		additionalFeature: AdditionalFeatureClient(init),
@@ -1567,6 +1775,124 @@ export type PaymentClient = {
 			filter?: PaymentFilterInput,
 		}
 	) => Promise<GetPaymentsResponse>
+	/**
+	 * 에스크로 취소 요청 수락
+	 *
+	 * 구매자의 취소 요청을 수락하고 전액 환불합니다.
+	 *
+	 * @throws {@link AcceptEscrowCancellationError}
+	 */
+	acceptEscrowCancellation: (
+		options: {
+			/** 결제 건 아이디 */
+			paymentId: string,
+			/** 상점 아이디 */
+			storeId?: string,
+			/** 재시도할 때도 같은 값을 사용하는 멱등키 */
+			idempotencyKey: string,
+			/** 취소 사유 */
+			reason?: string,
+		}
+	) => Promise<EscrowDetails>
+	/**
+	 * 구매확정 요청 메일 재발송
+	 *
+	 * 구매확정 요청 메일을 다시 보냅니다. 구매확정 상태와 기한은 바뀌지 않습니다.
+	 *
+	 * @throws {@link ResendEscrowConfirmationError}
+	 */
+	resendEscrowConfirmation: (
+		options: {
+			/** 결제 건 아이디 */
+			paymentId: string,
+			/** 상점 아이디 */
+			storeId?: string,
+			/** 이번 발송에만 사용할 이메일 주소 */
+			email?: string,
+		}
+	) => Promise<EscrowDetails>
+	/**
+	 * 상품별 배송 등록
+	 *
+	 * 택배 또는 직접 전달 중 하나를 입력합니다. 택배는 택배사 코드, 송장번호, 발송 시각이 모두 필요합니다. 직접 전달은 즉시 배송완료됩니다.
+	 *
+	 * @throws {@link RegisterEscrowDeliveryError}
+	 */
+	registerEscrowDelivery: (
+		options: {
+			/** 결제 건 아이디 */
+			paymentId: string,
+			/** 상점 아이디 */
+			storeId?: string,
+			/** 에스크로 거래 조회 결과의 상품 아이디 */
+			productId: string,
+			/** 택배 정보 */
+			shipment?: EscrowShipmentInput,
+			/** 직접 전달 정보 */
+			direct?: EscrowDirectDeliveryInput,
+		}
+	) => Promise<EscrowDelivery>
+	/**
+	 * 상품별 배송 조회
+	 *
+	 * 해당 결제 건의 배송 상태와 수령 정보를 조회합니다.
+	 *
+	 * @throws {@link GetEscrowDeliveryError}
+	 */
+	getEscrowDelivery: (
+		options: {
+			/** 결제 건 아이디 */
+			paymentId: string,
+			/** 배송 아이디 */
+			deliveryId: string,
+			/**
+			 * 상점 아이디
+			 *
+			 * 접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다.
+			 */
+			storeId?: string,
+		}
+	) => Promise<EscrowDelivery>
+	/**
+	 * 상품별 배송 수정
+	 *
+	 * 배송 중인 택배의 송장을 정정하거나 직접 전달로 전환합니다.
+	 *
+	 * @throws {@link ModifyEscrowDeliveryError}
+	 */
+	modifyEscrowDelivery: (
+		options: {
+			/** 결제 건 아이디 */
+			paymentId: string,
+			/** 배송 아이디 */
+			deliveryId: string,
+			/** 상점 아이디 */
+			storeId?: string,
+			/** 택배 정보 */
+			shipment?: EscrowShipmentInput,
+			/** 직접 전달 정보 */
+			direct?: EscrowDirectDeliveryInput,
+		}
+	) => Promise<EscrowDelivery>
+	/**
+	 * 에스크로 거래 조회
+	 *
+	 * 상품별 배송 등록에 사용할 상품 아이디와 현재 거래 상태를 조회합니다.
+	 *
+	 * @throws {@link GetEscrowDetailsError}
+	 */
+	getEscrowDetails: (
+		options: {
+			/** 결제 건 아이디 */
+			paymentId: string,
+			/**
+			 * 상점 아이디
+			 *
+			 * 접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다.
+			 */
+			storeId?: string,
+		}
+	) => Promise<EscrowDetails>
 	billingKey: BillingKeyClient
 	cashReceipt: CashReceiptClient
 	additionalFeature: AdditionalFeatureClient
@@ -1733,5 +2059,59 @@ export class GetPaymentsError extends PaymentError {
 		super(data)
 		Object.setPrototypeOf(this, GetPaymentsError.prototype)
 		this.name = "GetPaymentsError"
+	}
+}
+export class AcceptEscrowCancellationError extends PaymentError {
+	declare readonly data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }
+	/** @ignore */
+	constructor(data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }) {
+		super(data)
+		Object.setPrototypeOf(this, AcceptEscrowCancellationError.prototype)
+		this.name = "AcceptEscrowCancellationError"
+	}
+}
+export class ResendEscrowConfirmationError extends PaymentError {
+	declare readonly data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }
+	/** @ignore */
+	constructor(data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }) {
+		super(data)
+		Object.setPrototypeOf(this, ResendEscrowConfirmationError.prototype)
+		this.name = "ResendEscrowConfirmationError"
+	}
+}
+export class RegisterEscrowDeliveryError extends PaymentError {
+	declare readonly data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }
+	/** @ignore */
+	constructor(data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }) {
+		super(data)
+		Object.setPrototypeOf(this, RegisterEscrowDeliveryError.prototype)
+		this.name = "RegisterEscrowDeliveryError"
+	}
+}
+export class GetEscrowDeliveryError extends PaymentError {
+	declare readonly data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }
+	/** @ignore */
+	constructor(data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }) {
+		super(data)
+		Object.setPrototypeOf(this, GetEscrowDeliveryError.prototype)
+		this.name = "GetEscrowDeliveryError"
+	}
+}
+export class ModifyEscrowDeliveryError extends PaymentError {
+	declare readonly data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }
+	/** @ignore */
+	constructor(data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }) {
+		super(data)
+		Object.setPrototypeOf(this, ModifyEscrowDeliveryError.prototype)
+		this.name = "ModifyEscrowDeliveryError"
+	}
+}
+export class GetEscrowDetailsError extends PaymentError {
+	declare readonly data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }
+	/** @ignore */
+	constructor(data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | PaymentNotPaidError | PgProviderError | UnauthorizedError | { readonly type: Unrecognized }) {
+		super(data)
+		Object.setPrototypeOf(this, GetEscrowDetailsError.prototype)
+		this.name = "GetEscrowDetailsError"
 	}
 }

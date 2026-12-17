@@ -15045,6 +15045,722 @@
           "$ref": "#/components/schemas/RefreshTokenError"
         }
       }
+    },
+    "/payments/{paymentId}/escrow/cancel": {
+      "post": {
+        "summary": "에스크로 취소 요청 수락",
+        "description": "에스크로 취소 요청 수락\n\n구매자의 취소 요청을 수락하고 전액 환불합니다.",
+        "operationId": "acceptEscrowCancellation",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "description": "결제 건 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "결제 건 아이디"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptEscrowCancellationBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscrowDetails"
+                }
+              }
+            },
+            "x-portone-title": "성공 응답"
+          },
+          "400": {
+            "description": "* `InvalidRequestError`: 요청된 입력 정보가 유효하지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptEscrowCancellationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "* `UnauthorizedError`: 인증 정보가 올바르지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptEscrowCancellationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "* `ForbiddenError`: 요청이 거절된 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptEscrowCancellationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "* `PaymentNotFoundError`: 결제 건이 존재하지 않는 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptEscrowCancellationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "* `PaymentNotPaidError`: 결제가 완료되지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptEscrowCancellationError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "* `PgProviderError`: PG사에서 오류를 전달한 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptEscrowCancellationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerJwt": []
+          },
+          {
+            "portOne": []
+          }
+        ],
+        "x-portone-category": "payment",
+        "x-portone-title": "에스크로 취소 요청 수락",
+        "x-portone-description": "구매자의 취소 요청을 수락하고 전액 환불합니다.",
+        "x-portone-error": {
+          "$ref": "#/components/schemas/AcceptEscrowCancellationError"
+        }
+      }
+    },
+    "/payments/{paymentId}/escrow/confirm-request": {
+      "post": {
+        "summary": "구매확정 요청 메일 재발송",
+        "description": "구매확정 요청 메일 재발송\n\n구매확정 요청 메일을 다시 보냅니다. 구매확정 상태와 기한은 바뀌지 않습니다.",
+        "operationId": "resendEscrowConfirmation",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "description": "결제 건 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "결제 건 아이디"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendEscrowConfirmationBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscrowDetails"
+                }
+              }
+            },
+            "x-portone-title": "성공 응답"
+          },
+          "400": {
+            "description": "* `InvalidRequestError`: 요청된 입력 정보가 유효하지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendEscrowConfirmationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "* `UnauthorizedError`: 인증 정보가 올바르지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendEscrowConfirmationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "* `ForbiddenError`: 요청이 거절된 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendEscrowConfirmationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "* `PaymentNotFoundError`: 결제 건이 존재하지 않는 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendEscrowConfirmationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "* `PaymentNotPaidError`: 결제가 완료되지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendEscrowConfirmationError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "* `PgProviderError`: PG사에서 오류를 전달한 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendEscrowConfirmationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerJwt": []
+          },
+          {
+            "portOne": []
+          }
+        ],
+        "x-portone-category": "payment",
+        "x-portone-title": "구매확정 요청 메일 재발송",
+        "x-portone-description": "구매확정 요청 메일을 다시 보냅니다. 구매확정 상태와 기한은 바뀌지 않습니다.",
+        "x-portone-error": {
+          "$ref": "#/components/schemas/ResendEscrowConfirmationError"
+        }
+      }
+    },
+    "/payments/{paymentId}/escrow/deliveries": {
+      "post": {
+        "summary": "상품별 배송 등록",
+        "description": "상품별 배송 등록\n\n택배 또는 직접 전달 중 하나를 입력합니다. 택배는 택배사 코드, 송장번호, 발송 시각이 모두 필요합니다. 직접 전달은 즉시 배송완료됩니다.",
+        "operationId": "registerEscrowDelivery",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "description": "결제 건 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "결제 건 아이디"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterEscrowDeliveryBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscrowDelivery"
+                }
+              }
+            },
+            "x-portone-title": "성공 응답"
+          },
+          "400": {
+            "description": "* `InvalidRequestError`: 요청된 입력 정보가 유효하지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "* `UnauthorizedError`: 인증 정보가 올바르지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "* `ForbiddenError`: 요청이 거절된 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "* `PaymentNotFoundError`: 결제 건이 존재하지 않는 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "* `PaymentNotPaidError`: 결제가 완료되지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "* `PgProviderError`: PG사에서 오류를 전달한 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterEscrowDeliveryError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerJwt": []
+          },
+          {
+            "portOne": []
+          }
+        ],
+        "x-portone-category": "payment",
+        "x-portone-title": "상품별 배송 등록",
+        "x-portone-description": "택배 또는 직접 전달 중 하나를 입력합니다. 택배는 택배사 코드, 송장번호, 발송 시각이 모두 필요합니다. 직접 전달은 즉시 배송완료됩니다.",
+        "x-portone-error": {
+          "$ref": "#/components/schemas/RegisterEscrowDeliveryError"
+        }
+      }
+    },
+    "/payments/{paymentId}/escrow/deliveries/{deliveryId}": {
+      "get": {
+        "summary": "상품별 배송 조회",
+        "description": "상품별 배송 조회\n\n해당 결제 건의 배송 상태와 수령 정보를 조회합니다.",
+        "operationId": "getEscrowDelivery",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "description": "결제 건 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "결제 건 아이디"
+          },
+          {
+            "name": "deliveryId",
+            "in": "path",
+            "description": "배송 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "배송 아이디"
+          },
+          {
+            "name": "storeId",
+            "in": "query",
+            "description": "상점 아이디\n\n접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "상점 아이디",
+            "x-portone-description": "접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscrowDelivery"
+                }
+              }
+            },
+            "x-portone-title": "성공 응답"
+          },
+          "400": {
+            "description": "* `InvalidRequestError`: 요청된 입력 정보가 유효하지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "* `UnauthorizedError`: 인증 정보가 올바르지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "* `ForbiddenError`: 요청이 거절된 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "* `PaymentNotFoundError`: 결제 건이 존재하지 않는 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "* `PaymentNotPaidError`: 결제가 완료되지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "* `PgProviderError`: PG사에서 오류를 전달한 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDeliveryError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerJwt": []
+          },
+          {
+            "portOne": []
+          }
+        ],
+        "x-portone-category": "payment",
+        "x-portone-title": "상품별 배송 조회",
+        "x-portone-description": "해당 결제 건의 배송 상태와 수령 정보를 조회합니다.",
+        "x-portone-error": {
+          "$ref": "#/components/schemas/GetEscrowDeliveryError"
+        }
+      },
+      "patch": {
+        "summary": "상품별 배송 수정",
+        "description": "상품별 배송 수정\n\n배송 중인 택배의 송장을 정정하거나 직접 전달로 전환합니다.",
+        "operationId": "modifyEscrowDelivery",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "description": "결제 건 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "결제 건 아이디"
+          },
+          {
+            "name": "deliveryId",
+            "in": "path",
+            "description": "배송 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "배송 아이디"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModifyEscrowDeliveryBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscrowDelivery"
+                }
+              }
+            },
+            "x-portone-title": "성공 응답"
+          },
+          "400": {
+            "description": "* `InvalidRequestError`: 요청된 입력 정보가 유효하지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModifyEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "* `UnauthorizedError`: 인증 정보가 올바르지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModifyEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "* `ForbiddenError`: 요청이 거절된 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModifyEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "* `PaymentNotFoundError`: 결제 건이 존재하지 않는 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModifyEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "* `PaymentNotPaidError`: 결제가 완료되지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModifyEscrowDeliveryError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "* `PgProviderError`: PG사에서 오류를 전달한 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModifyEscrowDeliveryError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerJwt": []
+          },
+          {
+            "portOne": []
+          }
+        ],
+        "x-portone-category": "payment",
+        "x-portone-title": "상품별 배송 수정",
+        "x-portone-description": "배송 중인 택배의 송장을 정정하거나 직접 전달로 전환합니다.",
+        "x-portone-error": {
+          "$ref": "#/components/schemas/ModifyEscrowDeliveryError"
+        }
+      }
+    },
+    "/payments/{paymentId}/escrow": {
+      "get": {
+        "summary": "에스크로 거래 조회",
+        "description": "에스크로 거래 조회\n\n상품별 배송 등록에 사용할 상품 아이디와 현재 거래 상태를 조회합니다.",
+        "operationId": "getEscrowDetails",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "description": "결제 건 아이디",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "결제 건 아이디"
+          },
+          {
+            "name": "storeId",
+            "in": "query",
+            "description": "상점 아이디\n\n접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-portone-title": "상점 아이디",
+            "x-portone-description": "접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscrowDetails"
+                }
+              }
+            },
+            "x-portone-title": "성공 응답"
+          },
+          "400": {
+            "description": "* `InvalidRequestError`: 요청된 입력 정보가 유효하지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDetailsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "* `UnauthorizedError`: 인증 정보가 올바르지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDetailsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "* `ForbiddenError`: 요청이 거절된 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDetailsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "* `PaymentNotFoundError`: 결제 건이 존재하지 않는 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDetailsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "* `PaymentNotPaidError`: 결제가 완료되지 않은 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDetailsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "* `PgProviderError`: PG사에서 오류를 전달한 경우",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEscrowDetailsError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerJwt": []
+          },
+          {
+            "portOne": []
+          }
+        ],
+        "x-portone-category": "payment",
+        "x-portone-title": "에스크로 거래 조회",
+        "x-portone-description": "상품별 배송 등록에 사용할 상품 아이디와 현재 거래 상태를 조회합니다.",
+        "x-portone-error": {
+          "$ref": "#/components/schemas/GetEscrowDetailsError"
+        }
+      }
     }
   },
   "components": {
@@ -49153,6 +49869,532 @@
             "B2B_TAX_INVOICE_STATUS_NOT_SENDING_COMPLETED": "#/components/schemas/B2BTaxInvoiceStatusNotSendingCompletedError",
             "FORBIDDEN": "#/components/schemas/ForbiddenError",
             "INVALID_REQUEST": "#/components/schemas/InvalidRequestError",
+            "UNAUTHORIZED": "#/components/schemas/UnauthorizedError"
+          }
+        }
+      },
+      "AcceptEscrowCancellationBody": {
+        "title": "에스크로 취소 요청 수락 입력 정보",
+        "description": "에스크로 취소 요청 수락 입력 정보",
+        "type": "object",
+        "required": [
+          "idempotencyKey"
+        ],
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "title": "상점 아이디"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "title": "재시도할 때도 같은 값을 사용하는 멱등키"
+          },
+          "reason": {
+            "type": "string",
+            "title": "취소 사유"
+          }
+        },
+        "x-portone-title": "에스크로 취소 요청 수락 입력 정보"
+      },
+      "AcceptEscrowCancellationError": {
+        "title": "AcceptEscrowCancellationError",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ForbiddenError"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidRequestError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotFoundError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotPaidError"
+          },
+          {
+            "$ref": "#/components/schemas/PgProviderError"
+          },
+          {
+            "$ref": "#/components/schemas/UnauthorizedError"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "FORBIDDEN": "#/components/schemas/ForbiddenError",
+            "INVALID_REQUEST": "#/components/schemas/InvalidRequestError",
+            "PAYMENT_NOT_FOUND": "#/components/schemas/PaymentNotFoundError",
+            "PAYMENT_NOT_PAID": "#/components/schemas/PaymentNotPaidError",
+            "PG_PROVIDER": "#/components/schemas/PgProviderError",
+            "UNAUTHORIZED": "#/components/schemas/UnauthorizedError"
+          }
+        }
+      },
+      "EscrowDelivery": {
+        "title": "상품별 배송 정보",
+        "description": "상품별 배송 정보",
+        "type": "object",
+        "required": [
+          "id",
+          "productId",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "배송 아이디"
+          },
+          "productId": {
+            "type": "string",
+            "title": "에스크로 상품 아이디"
+          },
+          "status": {
+            "type": "string",
+            "title": "배송 상태"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "배송완료 시각"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "배송 정보 제출 시각"
+          },
+          "shipment": {
+            "$ref": "#/components/schemas/EscrowShipment",
+            "title": "택배 정보"
+          },
+          "direct": {
+            "$ref": "#/components/schemas/EscrowDirectDelivery",
+            "title": "직접 전달 정보"
+          }
+        },
+        "x-portone-title": "상품별 배송 정보"
+      },
+      "EscrowDetails": {
+        "title": "에스크로 거래 상세",
+        "description": "에스크로 거래 상세",
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "openedAt",
+          "products",
+          "deliveryIds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "에스크로 거래 아이디"
+          },
+          "status": {
+            "type": "string",
+            "title": "거래 상태"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "거래 개설 시각"
+          },
+          "confirmType": {
+            "type": "string",
+            "title": "구매확정 유형"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "구매확정 시각"
+          },
+          "cancelType": {
+            "type": "string",
+            "title": "취소 유형"
+          },
+          "canceledAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "취소 시각"
+          },
+          "cancelRequestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "취소 요청 시각"
+          },
+          "products": {
+            "title": "에스크로 상품 목록",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EscrowProduct"
+            }
+          },
+          "deliveryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "배송 아이디 목록"
+          }
+        },
+        "x-portone-title": "에스크로 거래 상세"
+      },
+      "EscrowDirectDelivery": {
+        "title": "직접 전달 정보",
+        "description": "직접 전달 정보",
+        "type": "object",
+        "required": [
+          "receiverName",
+          "receiverRelation"
+        ],
+        "properties": {
+          "receiverName": {
+            "type": "string",
+            "title": "수령인"
+          },
+          "receiverRelation": {
+            "type": "string",
+            "title": "구매자와의 관계"
+          }
+        },
+        "x-portone-title": "직접 전달 정보"
+      },
+      "EscrowDirectDeliveryInput": {
+        "title": "직접 전달 입력 정보",
+        "description": "직접 전달 입력 정보",
+        "type": "object",
+        "required": [
+          "receivedAt",
+          "receiverName"
+        ],
+        "properties": {
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "수령 시각"
+          },
+          "receiverName": {
+            "type": "string",
+            "title": "수령인"
+          },
+          "receiverRelation": {
+            "type": "string",
+            "title": "구매자와의 관계"
+          }
+        },
+        "x-portone-title": "직접 전달 입력 정보"
+      },
+      "EscrowProduct": {
+        "title": "에스크로 상품",
+        "description": "에스크로 상품",
+        "type": "object",
+        "required": [
+          "id",
+          "refProductId",
+          "name",
+          "quantity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "배송 등록에 사용하는 상품 아이디"
+          },
+          "refProductId": {
+            "type": "string",
+            "title": "결제 요청 상품 아이디"
+          },
+          "name": {
+            "type": "string",
+            "title": "상품명"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "title": "수량"
+          }
+        },
+        "x-portone-title": "에스크로 상품"
+      },
+      "EscrowShipment": {
+        "title": "에스크로 택배 정보",
+        "description": "에스크로 택배 정보",
+        "type": "object",
+        "required": [
+          "carrierCode",
+          "carrierName",
+          "trackingNumber",
+          "shippedAt"
+        ],
+        "properties": {
+          "carrierCode": {
+            "type": "string",
+            "title": "택배사 코드"
+          },
+          "carrierName": {
+            "type": "string",
+            "title": "택배사명"
+          },
+          "trackingNumber": {
+            "type": "string",
+            "title": "송장번호"
+          },
+          "shippedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "발송 시각"
+          }
+        },
+        "x-portone-title": "에스크로 택배 정보"
+      },
+      "EscrowShipmentInput": {
+        "title": "택배 배송 입력 정보",
+        "description": "택배 배송 입력 정보",
+        "type": "object",
+        "properties": {
+          "carrierCode": {
+            "type": "string",
+            "title": "PG 택배사 코드"
+          },
+          "trackingNumber": {
+            "type": "string",
+            "title": "송장번호"
+          },
+          "shippedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "발송 시각"
+          }
+        },
+        "x-portone-title": "택배 배송 입력 정보"
+      },
+      "GetEscrowDeliveryError": {
+        "title": "GetEscrowDeliveryError",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ForbiddenError"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidRequestError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotFoundError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotPaidError"
+          },
+          {
+            "$ref": "#/components/schemas/PgProviderError"
+          },
+          {
+            "$ref": "#/components/schemas/UnauthorizedError"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "FORBIDDEN": "#/components/schemas/ForbiddenError",
+            "INVALID_REQUEST": "#/components/schemas/InvalidRequestError",
+            "PAYMENT_NOT_FOUND": "#/components/schemas/PaymentNotFoundError",
+            "PAYMENT_NOT_PAID": "#/components/schemas/PaymentNotPaidError",
+            "PG_PROVIDER": "#/components/schemas/PgProviderError",
+            "UNAUTHORIZED": "#/components/schemas/UnauthorizedError"
+          }
+        }
+      },
+      "GetEscrowDetailsError": {
+        "title": "GetEscrowDetailsError",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ForbiddenError"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidRequestError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotFoundError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotPaidError"
+          },
+          {
+            "$ref": "#/components/schemas/PgProviderError"
+          },
+          {
+            "$ref": "#/components/schemas/UnauthorizedError"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "FORBIDDEN": "#/components/schemas/ForbiddenError",
+            "INVALID_REQUEST": "#/components/schemas/InvalidRequestError",
+            "PAYMENT_NOT_FOUND": "#/components/schemas/PaymentNotFoundError",
+            "PAYMENT_NOT_PAID": "#/components/schemas/PaymentNotPaidError",
+            "PG_PROVIDER": "#/components/schemas/PgProviderError",
+            "UNAUTHORIZED": "#/components/schemas/UnauthorizedError"
+          }
+        }
+      },
+      "ModifyEscrowDeliveryBody": {
+        "title": "상품별 배송 수정 입력 정보",
+        "description": "상품별 배송 수정 입력 정보",
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "title": "상점 아이디"
+          },
+          "shipment": {
+            "$ref": "#/components/schemas/EscrowShipmentInput",
+            "title": "택배 정보"
+          },
+          "direct": {
+            "$ref": "#/components/schemas/EscrowDirectDeliveryInput",
+            "title": "직접 전달 정보"
+          }
+        },
+        "x-portone-title": "상품별 배송 수정 입력 정보"
+      },
+      "ModifyEscrowDeliveryError": {
+        "title": "ModifyEscrowDeliveryError",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ForbiddenError"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidRequestError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotFoundError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotPaidError"
+          },
+          {
+            "$ref": "#/components/schemas/PgProviderError"
+          },
+          {
+            "$ref": "#/components/schemas/UnauthorizedError"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "FORBIDDEN": "#/components/schemas/ForbiddenError",
+            "INVALID_REQUEST": "#/components/schemas/InvalidRequestError",
+            "PAYMENT_NOT_FOUND": "#/components/schemas/PaymentNotFoundError",
+            "PAYMENT_NOT_PAID": "#/components/schemas/PaymentNotPaidError",
+            "PG_PROVIDER": "#/components/schemas/PgProviderError",
+            "UNAUTHORIZED": "#/components/schemas/UnauthorizedError"
+          }
+        }
+      },
+      "RegisterEscrowDeliveryBody": {
+        "title": "상품별 배송 등록 입력 정보",
+        "description": "상품별 배송 등록 입력 정보",
+        "type": "object",
+        "required": [
+          "productId"
+        ],
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "title": "상점 아이디"
+          },
+          "productId": {
+            "type": "string",
+            "title": "에스크로 거래 조회 결과의 상품 아이디"
+          },
+          "shipment": {
+            "$ref": "#/components/schemas/EscrowShipmentInput",
+            "title": "택배 정보"
+          },
+          "direct": {
+            "$ref": "#/components/schemas/EscrowDirectDeliveryInput",
+            "title": "직접 전달 정보"
+          }
+        },
+        "x-portone-title": "상품별 배송 등록 입력 정보"
+      },
+      "RegisterEscrowDeliveryError": {
+        "title": "RegisterEscrowDeliveryError",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ForbiddenError"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidRequestError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotFoundError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotPaidError"
+          },
+          {
+            "$ref": "#/components/schemas/PgProviderError"
+          },
+          {
+            "$ref": "#/components/schemas/UnauthorizedError"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "FORBIDDEN": "#/components/schemas/ForbiddenError",
+            "INVALID_REQUEST": "#/components/schemas/InvalidRequestError",
+            "PAYMENT_NOT_FOUND": "#/components/schemas/PaymentNotFoundError",
+            "PAYMENT_NOT_PAID": "#/components/schemas/PaymentNotPaidError",
+            "PG_PROVIDER": "#/components/schemas/PgProviderError",
+            "UNAUTHORIZED": "#/components/schemas/UnauthorizedError"
+          }
+        }
+      },
+      "ResendEscrowConfirmationBody": {
+        "title": "구매확정 요청 메일 재발송 입력 정보",
+        "description": "구매확정 요청 메일 재발송 입력 정보",
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "title": "상점 아이디"
+          },
+          "email": {
+            "type": "string",
+            "title": "이번 발송에만 사용할 이메일 주소"
+          }
+        },
+        "x-portone-title": "구매확정 요청 메일 재발송 입력 정보"
+      },
+      "ResendEscrowConfirmationError": {
+        "title": "ResendEscrowConfirmationError",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ForbiddenError"
+          },
+          {
+            "$ref": "#/components/schemas/InvalidRequestError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotFoundError"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentNotPaidError"
+          },
+          {
+            "$ref": "#/components/schemas/PgProviderError"
+          },
+          {
+            "$ref": "#/components/schemas/UnauthorizedError"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "FORBIDDEN": "#/components/schemas/ForbiddenError",
+            "INVALID_REQUEST": "#/components/schemas/InvalidRequestError",
+            "PAYMENT_NOT_FOUND": "#/components/schemas/PaymentNotFoundError",
+            "PAYMENT_NOT_PAID": "#/components/schemas/PaymentNotPaidError",
+            "PG_PROVIDER": "#/components/schemas/PgProviderError",
             "UNAUTHORIZED": "#/components/schemas/UnauthorizedError"
           }
         }
