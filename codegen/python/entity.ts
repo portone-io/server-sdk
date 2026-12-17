@@ -140,6 +140,8 @@ export function generateEntity(
             writer.writeLine("additional_properties: dict[str, int]")
             break
           case "string":
+            writer.writeLine("additional_properties: dict[str, str]")
+            break
           case "number":
           case "boolean":
           case "object":
@@ -402,6 +404,9 @@ function generateDeserializeEntity(
             writer.writeLine("additional_properties[key] = value")
             break
           case "string":
+            checkType("str", "value")
+            writer.writeLine("additional_properties[key] = value")
+            break
           case "number":
           case "boolean":
           case "object":
@@ -487,9 +492,9 @@ function generateSerializeEntity(definition: Definition) {
             writer.outdent()
             break
           case "integer":
+          case "string":
             writer.writeLine("entity.update(obj.additional_properties)")
             break
-          case "string":
           case "number":
           case "boolean":
           case "object":
