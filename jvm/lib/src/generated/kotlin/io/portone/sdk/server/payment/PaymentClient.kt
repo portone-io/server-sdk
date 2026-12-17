@@ -28,6 +28,8 @@ import io.portone.sdk.server.common.PaymentAmountInput
 import io.portone.sdk.server.common.PaymentProduct
 import io.portone.sdk.server.common.PaymentProductType
 import io.portone.sdk.server.common.SeparatedAddressInput
+import io.portone.sdk.server.errors.AcceptEscrowCancellationError
+import io.portone.sdk.server.errors.AcceptEscrowCancellationException
 import io.portone.sdk.server.errors.AlreadyPaidError
 import io.portone.sdk.server.errors.AlreadyPaidException
 import io.portone.sdk.server.errors.ApplyEscrowLogisticsError
@@ -64,6 +66,10 @@ import io.portone.sdk.server.errors.GetAllPaymentEventsError
 import io.portone.sdk.server.errors.GetAllPaymentEventsException
 import io.portone.sdk.server.errors.GetAllPaymentsError
 import io.portone.sdk.server.errors.GetAllPaymentsException
+import io.portone.sdk.server.errors.GetEscrowDeliveryError
+import io.portone.sdk.server.errors.GetEscrowDeliveryException
+import io.portone.sdk.server.errors.GetEscrowDetailsError
+import io.portone.sdk.server.errors.GetEscrowDetailsException
 import io.portone.sdk.server.errors.GetPaymentError
 import io.portone.sdk.server.errors.GetPaymentException
 import io.portone.sdk.server.errors.GetPaymentTransactionsError
@@ -80,6 +86,8 @@ import io.portone.sdk.server.errors.MaxTransactionCountReachedError
 import io.portone.sdk.server.errors.MaxTransactionCountReachedException
 import io.portone.sdk.server.errors.MaxWebhookRetryCountReachedError
 import io.portone.sdk.server.errors.MaxWebhookRetryCountReachedException
+import io.portone.sdk.server.errors.ModifyEscrowDeliveryError
+import io.portone.sdk.server.errors.ModifyEscrowDeliveryException
 import io.portone.sdk.server.errors.ModifyEscrowLogisticsError
 import io.portone.sdk.server.errors.ModifyEscrowLogisticsException
 import io.portone.sdk.server.errors.NegativePromotionAdjustedCancelAmountError
@@ -110,8 +118,12 @@ import io.portone.sdk.server.errors.PromotionDiscountRetainOptionShouldNotBeChan
 import io.portone.sdk.server.errors.PromotionDiscountRetainOptionShouldNotBeChangedException
 import io.portone.sdk.server.errors.PromotionPayMethodDoesNotMatchError
 import io.portone.sdk.server.errors.PromotionPayMethodDoesNotMatchException
+import io.portone.sdk.server.errors.RegisterEscrowDeliveryError
+import io.portone.sdk.server.errors.RegisterEscrowDeliveryException
 import io.portone.sdk.server.errors.RegisterStoreReceiptError
 import io.portone.sdk.server.errors.RegisterStoreReceiptException
+import io.portone.sdk.server.errors.ResendEscrowConfirmationError
+import io.portone.sdk.server.errors.ResendEscrowConfirmationException
 import io.portone.sdk.server.errors.ResendWebhookError
 import io.portone.sdk.server.errors.ResendWebhookException
 import io.portone.sdk.server.errors.StopPaymentCancellationError
@@ -125,6 +137,7 @@ import io.portone.sdk.server.errors.UnauthorizedException
 import io.portone.sdk.server.errors.UnknownException
 import io.portone.sdk.server.errors.WebhookNotFoundError
 import io.portone.sdk.server.errors.WebhookNotFoundException
+import io.portone.sdk.server.payment.AcceptEscrowCancellationBody
 import io.portone.sdk.server.payment.ApplyEscrowLogisticsResponse
 import io.portone.sdk.server.payment.BillingKeyPaymentInput
 import io.portone.sdk.server.payment.CancelPaymentBody
@@ -138,6 +151,10 @@ import io.portone.sdk.server.payment.ConfirmEscrowBody
 import io.portone.sdk.server.payment.ConfirmEscrowResponse
 import io.portone.sdk.server.payment.ConfirmPaymentBody
 import io.portone.sdk.server.payment.ConfirmedPaymentSummary
+import io.portone.sdk.server.payment.EscrowDelivery
+import io.portone.sdk.server.payment.EscrowDetails
+import io.portone.sdk.server.payment.EscrowDirectDeliveryInput
+import io.portone.sdk.server.payment.EscrowShipmentInput
 import io.portone.sdk.server.payment.GetAllPaymentEventsByCursorBody
 import io.portone.sdk.server.payment.GetAllPaymentEventsByCursorResponse
 import io.portone.sdk.server.payment.GetAllPaymentsByCursorBody
@@ -147,6 +164,7 @@ import io.portone.sdk.server.payment.GetPaymentsBody
 import io.portone.sdk.server.payment.GetPaymentsResponse
 import io.portone.sdk.server.payment.InstantPaymentInput
 import io.portone.sdk.server.payment.InstantPaymentMethodInput
+import io.portone.sdk.server.payment.ModifyEscrowDeliveryBody
 import io.portone.sdk.server.payment.ModifyEscrowLogisticsBody
 import io.portone.sdk.server.payment.ModifyEscrowLogisticsResponse
 import io.portone.sdk.server.payment.PayInstantlyResponse
@@ -159,10 +177,12 @@ import io.portone.sdk.server.payment.PaymentLogistics
 import io.portone.sdk.server.payment.PreRegisterPaymentBody
 import io.portone.sdk.server.payment.PreRegisterPaymentResponse
 import io.portone.sdk.server.payment.PromotionDiscountRetainOption
+import io.portone.sdk.server.payment.RegisterEscrowDeliveryBody
 import io.portone.sdk.server.payment.RegisterEscrowLogisticsBody
 import io.portone.sdk.server.payment.RegisterStoreReceiptBody
 import io.portone.sdk.server.payment.RegisterStoreReceiptBodyItem
 import io.portone.sdk.server.payment.RegisterStoreReceiptResponse
+import io.portone.sdk.server.payment.ResendEscrowConfirmationBody
 import io.portone.sdk.server.payment.ResendWebhookBody
 import io.portone.sdk.server.payment.ResendWebhookResponse
 import io.portone.sdk.server.payment.StopPaymentCancellationBody
@@ -1821,6 +1841,418 @@ public class PaymentClient(
     page: PageInput? = null,
     filter: PaymentFilterInput? = null,
   ): CompletableFuture<GetPaymentsResponse> = GlobalScope.future { getPayments(page, filter) }
+
+
+  /**
+   * 에스크로 취소 요청 수락
+   *
+   * 구매자의 취소 요청을 수락하고 전액 환불합니다.
+   *
+   * @param paymentId
+   * 결제 건 아이디
+   * @param idempotencyKey
+   * 재시도할 때도 같은 값을 사용하는 멱등키
+   * @param reason
+   * 취소 사유
+   *
+   * @throws AcceptEscrowCancellationException
+   */
+  @JvmName("acceptEscrowCancellationSuspend")
+  public suspend fun acceptEscrowCancellation(
+    paymentId: String,
+    idempotencyKey: String,
+    reason: String? = null,
+  ): EscrowDetails {
+    val requestBody = AcceptEscrowCancellationBody(
+      storeId = storeId,
+      idempotencyKey = idempotencyKey,
+      reason = reason,
+    )
+    val httpResponse = client.post(apiBase) {
+      url {
+        this.appendApiPathSegments("payments", paymentId.toString(), "escrow", "cancel")
+      }
+      headers {
+        this.append(HttpHeaders.Authorization, "PortOne $apiSecret")
+      }
+      this.contentType(ContentType.Application.Json)
+      this.accept(ContentType.Application.Json)
+      this.userAgent(USER_AGENT)
+      this.setBody(json.encodeToString(requestBody))
+    }
+    if (httpResponse.status.value !in 200..299) {
+      val httpBody = httpResponse.body<String>()
+      val httpBodyDecoded = try {
+        json.decodeFromString<AcceptEscrowCancellationError.Recognized>(httpBody)
+      }
+      catch (_: Exception) {
+        throw UnknownException("Unknown API error (HTTP ${httpResponse.status.value})")
+      }
+      when (httpBodyDecoded) {
+        is ForbiddenError -> throw ForbiddenException(httpBodyDecoded)
+        is InvalidRequestError -> throw InvalidRequestException(httpBodyDecoded)
+        is PaymentNotFoundError -> throw PaymentNotFoundException(httpBodyDecoded)
+        is PaymentNotPaidError -> throw PaymentNotPaidException(httpBodyDecoded)
+        is PgProviderError -> throw PgProviderException(httpBodyDecoded)
+        is UnauthorizedError -> throw UnauthorizedException(httpBodyDecoded)
+      }
+    }
+    val httpBody = httpResponse.body<String>()
+    return try {
+      json.decodeFromString<EscrowDetails>(httpBody)
+    }
+    catch (_: Exception) {
+      throw UnknownException("Unknown API response (HTTP ${httpResponse.status.value})")
+    }
+  }
+
+  /** @suppress */
+  @JvmName("acceptEscrowCancellation")
+  public fun acceptEscrowCancellationFuture(
+    paymentId: String,
+    idempotencyKey: String,
+    reason: String? = null,
+  ): CompletableFuture<EscrowDetails> = GlobalScope.future { acceptEscrowCancellation(paymentId, idempotencyKey, reason) }
+
+
+  /**
+   * 구매확정 요청 메일 재발송
+   *
+   * 구매확정 요청 메일을 다시 보냅니다. 구매확정 상태와 기한은 바뀌지 않습니다.
+   *
+   * @param paymentId
+   * 결제 건 아이디
+   * @param email
+   * 이번 발송에만 사용할 이메일 주소
+   *
+   * @throws ResendEscrowConfirmationException
+   */
+  @JvmName("resendEscrowConfirmationSuspend")
+  public suspend fun resendEscrowConfirmation(
+    paymentId: String,
+    email: String? = null,
+  ): EscrowDetails {
+    val requestBody = ResendEscrowConfirmationBody(
+      storeId = storeId,
+      email = email,
+    )
+    val httpResponse = client.post(apiBase) {
+      url {
+        this.appendApiPathSegments("payments", paymentId.toString(), "escrow", "confirm-request")
+      }
+      headers {
+        this.append(HttpHeaders.Authorization, "PortOne $apiSecret")
+      }
+      this.contentType(ContentType.Application.Json)
+      this.accept(ContentType.Application.Json)
+      this.userAgent(USER_AGENT)
+      this.setBody(json.encodeToString(requestBody))
+    }
+    if (httpResponse.status.value !in 200..299) {
+      val httpBody = httpResponse.body<String>()
+      val httpBodyDecoded = try {
+        json.decodeFromString<ResendEscrowConfirmationError.Recognized>(httpBody)
+      }
+      catch (_: Exception) {
+        throw UnknownException("Unknown API error (HTTP ${httpResponse.status.value})")
+      }
+      when (httpBodyDecoded) {
+        is ForbiddenError -> throw ForbiddenException(httpBodyDecoded)
+        is InvalidRequestError -> throw InvalidRequestException(httpBodyDecoded)
+        is PaymentNotFoundError -> throw PaymentNotFoundException(httpBodyDecoded)
+        is PaymentNotPaidError -> throw PaymentNotPaidException(httpBodyDecoded)
+        is PgProviderError -> throw PgProviderException(httpBodyDecoded)
+        is UnauthorizedError -> throw UnauthorizedException(httpBodyDecoded)
+      }
+    }
+    val httpBody = httpResponse.body<String>()
+    return try {
+      json.decodeFromString<EscrowDetails>(httpBody)
+    }
+    catch (_: Exception) {
+      throw UnknownException("Unknown API response (HTTP ${httpResponse.status.value})")
+    }
+  }
+
+  /** @suppress */
+  @JvmName("resendEscrowConfirmation")
+  public fun resendEscrowConfirmationFuture(
+    paymentId: String,
+    email: String? = null,
+  ): CompletableFuture<EscrowDetails> = GlobalScope.future { resendEscrowConfirmation(paymentId, email) }
+
+
+  /**
+   * 상품별 배송 등록
+   *
+   * 택배 또는 직접 전달 중 하나를 입력합니다. 택배는 택배사 코드, 송장번호, 발송 시각이 모두 필요합니다. 직접 전달은 즉시 배송완료됩니다.
+   *
+   * @param paymentId
+   * 결제 건 아이디
+   * @param productId
+   * 에스크로 거래 조회 결과의 상품 아이디
+   * @param shipment
+   * 택배 정보
+   * @param direct
+   * 직접 전달 정보
+   *
+   * @throws RegisterEscrowDeliveryException
+   */
+  @JvmName("registerEscrowDeliverySuspend")
+  public suspend fun registerEscrowDelivery(
+    paymentId: String,
+    productId: String,
+    shipment: EscrowShipmentInput? = null,
+    direct: EscrowDirectDeliveryInput? = null,
+  ): EscrowDelivery {
+    val requestBody = RegisterEscrowDeliveryBody(
+      storeId = storeId,
+      productId = productId,
+      shipment = shipment,
+      direct = direct,
+    )
+    val httpResponse = client.post(apiBase) {
+      url {
+        this.appendApiPathSegments("payments", paymentId.toString(), "escrow", "deliveries")
+      }
+      headers {
+        this.append(HttpHeaders.Authorization, "PortOne $apiSecret")
+      }
+      this.contentType(ContentType.Application.Json)
+      this.accept(ContentType.Application.Json)
+      this.userAgent(USER_AGENT)
+      this.setBody(json.encodeToString(requestBody))
+    }
+    if (httpResponse.status.value !in 200..299) {
+      val httpBody = httpResponse.body<String>()
+      val httpBodyDecoded = try {
+        json.decodeFromString<RegisterEscrowDeliveryError.Recognized>(httpBody)
+      }
+      catch (_: Exception) {
+        throw UnknownException("Unknown API error (HTTP ${httpResponse.status.value})")
+      }
+      when (httpBodyDecoded) {
+        is ForbiddenError -> throw ForbiddenException(httpBodyDecoded)
+        is InvalidRequestError -> throw InvalidRequestException(httpBodyDecoded)
+        is PaymentNotFoundError -> throw PaymentNotFoundException(httpBodyDecoded)
+        is PaymentNotPaidError -> throw PaymentNotPaidException(httpBodyDecoded)
+        is PgProviderError -> throw PgProviderException(httpBodyDecoded)
+        is UnauthorizedError -> throw UnauthorizedException(httpBodyDecoded)
+      }
+    }
+    val httpBody = httpResponse.body<String>()
+    return try {
+      json.decodeFromString<EscrowDelivery>(httpBody)
+    }
+    catch (_: Exception) {
+      throw UnknownException("Unknown API response (HTTP ${httpResponse.status.value})")
+    }
+  }
+
+  /** @suppress */
+  @JvmName("registerEscrowDelivery")
+  public fun registerEscrowDeliveryFuture(
+    paymentId: String,
+    productId: String,
+    shipment: EscrowShipmentInput? = null,
+    direct: EscrowDirectDeliveryInput? = null,
+  ): CompletableFuture<EscrowDelivery> = GlobalScope.future { registerEscrowDelivery(paymentId, productId, shipment, direct) }
+
+
+  /**
+   * 상품별 배송 조회
+   *
+   * 해당 결제 건의 배송 상태와 수령 정보를 조회합니다.
+   *
+   * @param paymentId
+   * 결제 건 아이디
+   * @param deliveryId
+   * 배송 아이디
+   *
+   * @throws GetEscrowDeliveryException
+   */
+  @JvmName("getEscrowDeliverySuspend")
+  public suspend fun getEscrowDelivery(
+    paymentId: String,
+    deliveryId: String,
+  ): EscrowDelivery {
+    val httpResponse = client.get(apiBase) {
+      url {
+        this.appendApiPathSegments("payments", paymentId.toString(), "escrow", "deliveries", deliveryId.toString())
+        if (storeId != null) this.parameters.append("storeId", storeId.toString())
+      }
+      headers {
+        this.append(HttpHeaders.Authorization, "PortOne $apiSecret")
+      }
+      this.accept(ContentType.Application.Json)
+      this.userAgent(USER_AGENT)
+    }
+    if (httpResponse.status.value !in 200..299) {
+      val httpBody = httpResponse.body<String>()
+      val httpBodyDecoded = try {
+        json.decodeFromString<GetEscrowDeliveryError.Recognized>(httpBody)
+      }
+      catch (_: Exception) {
+        throw UnknownException("Unknown API error (HTTP ${httpResponse.status.value})")
+      }
+      when (httpBodyDecoded) {
+        is ForbiddenError -> throw ForbiddenException(httpBodyDecoded)
+        is InvalidRequestError -> throw InvalidRequestException(httpBodyDecoded)
+        is PaymentNotFoundError -> throw PaymentNotFoundException(httpBodyDecoded)
+        is PaymentNotPaidError -> throw PaymentNotPaidException(httpBodyDecoded)
+        is PgProviderError -> throw PgProviderException(httpBodyDecoded)
+        is UnauthorizedError -> throw UnauthorizedException(httpBodyDecoded)
+      }
+    }
+    val httpBody = httpResponse.body<String>()
+    return try {
+      json.decodeFromString<EscrowDelivery>(httpBody)
+    }
+    catch (_: Exception) {
+      throw UnknownException("Unknown API response (HTTP ${httpResponse.status.value})")
+    }
+  }
+
+  /** @suppress */
+  @JvmName("getEscrowDelivery")
+  public fun getEscrowDeliveryFuture(
+    paymentId: String,
+    deliveryId: String,
+  ): CompletableFuture<EscrowDelivery> = GlobalScope.future { getEscrowDelivery(paymentId, deliveryId) }
+
+
+  /**
+   * 상품별 배송 수정
+   *
+   * 배송 중인 택배의 송장을 정정하거나 직접 전달로 전환합니다.
+   *
+   * @param paymentId
+   * 결제 건 아이디
+   * @param deliveryId
+   * 배송 아이디
+   * @param shipment
+   * 택배 정보
+   * @param direct
+   * 직접 전달 정보
+   *
+   * @throws ModifyEscrowDeliveryException
+   */
+  @JvmName("modifyEscrowDeliverySuspend")
+  public suspend fun modifyEscrowDelivery(
+    paymentId: String,
+    deliveryId: String,
+    shipment: EscrowShipmentInput? = null,
+    direct: EscrowDirectDeliveryInput? = null,
+  ): EscrowDelivery {
+    val requestBody = ModifyEscrowDeliveryBody(
+      storeId = storeId,
+      shipment = shipment,
+      direct = direct,
+    )
+    val httpResponse = client.patch(apiBase) {
+      url {
+        this.appendApiPathSegments("payments", paymentId.toString(), "escrow", "deliveries", deliveryId.toString())
+      }
+      headers {
+        this.append(HttpHeaders.Authorization, "PortOne $apiSecret")
+      }
+      this.contentType(ContentType.Application.Json)
+      this.accept(ContentType.Application.Json)
+      this.userAgent(USER_AGENT)
+      this.setBody(json.encodeToString(requestBody))
+    }
+    if (httpResponse.status.value !in 200..299) {
+      val httpBody = httpResponse.body<String>()
+      val httpBodyDecoded = try {
+        json.decodeFromString<ModifyEscrowDeliveryError.Recognized>(httpBody)
+      }
+      catch (_: Exception) {
+        throw UnknownException("Unknown API error (HTTP ${httpResponse.status.value})")
+      }
+      when (httpBodyDecoded) {
+        is ForbiddenError -> throw ForbiddenException(httpBodyDecoded)
+        is InvalidRequestError -> throw InvalidRequestException(httpBodyDecoded)
+        is PaymentNotFoundError -> throw PaymentNotFoundException(httpBodyDecoded)
+        is PaymentNotPaidError -> throw PaymentNotPaidException(httpBodyDecoded)
+        is PgProviderError -> throw PgProviderException(httpBodyDecoded)
+        is UnauthorizedError -> throw UnauthorizedException(httpBodyDecoded)
+      }
+    }
+    val httpBody = httpResponse.body<String>()
+    return try {
+      json.decodeFromString<EscrowDelivery>(httpBody)
+    }
+    catch (_: Exception) {
+      throw UnknownException("Unknown API response (HTTP ${httpResponse.status.value})")
+    }
+  }
+
+  /** @suppress */
+  @JvmName("modifyEscrowDelivery")
+  public fun modifyEscrowDeliveryFuture(
+    paymentId: String,
+    deliveryId: String,
+    shipment: EscrowShipmentInput? = null,
+    direct: EscrowDirectDeliveryInput? = null,
+  ): CompletableFuture<EscrowDelivery> = GlobalScope.future { modifyEscrowDelivery(paymentId, deliveryId, shipment, direct) }
+
+
+  /**
+   * 에스크로 거래 조회
+   *
+   * 상품별 배송 등록에 사용할 상품 아이디와 현재 거래 상태를 조회합니다.
+   *
+   * @param paymentId
+   * 결제 건 아이디
+   *
+   * @throws GetEscrowDetailsException
+   */
+  @JvmName("getEscrowDetailsSuspend")
+  public suspend fun getEscrowDetails(
+    paymentId: String,
+  ): EscrowDetails {
+    val httpResponse = client.get(apiBase) {
+      url {
+        this.appendApiPathSegments("payments", paymentId.toString(), "escrow")
+        if (storeId != null) this.parameters.append("storeId", storeId.toString())
+      }
+      headers {
+        this.append(HttpHeaders.Authorization, "PortOne $apiSecret")
+      }
+      this.accept(ContentType.Application.Json)
+      this.userAgent(USER_AGENT)
+    }
+    if (httpResponse.status.value !in 200..299) {
+      val httpBody = httpResponse.body<String>()
+      val httpBodyDecoded = try {
+        json.decodeFromString<GetEscrowDetailsError.Recognized>(httpBody)
+      }
+      catch (_: Exception) {
+        throw UnknownException("Unknown API error (HTTP ${httpResponse.status.value})")
+      }
+      when (httpBodyDecoded) {
+        is ForbiddenError -> throw ForbiddenException(httpBodyDecoded)
+        is InvalidRequestError -> throw InvalidRequestException(httpBodyDecoded)
+        is PaymentNotFoundError -> throw PaymentNotFoundException(httpBodyDecoded)
+        is PaymentNotPaidError -> throw PaymentNotPaidException(httpBodyDecoded)
+        is PgProviderError -> throw PgProviderException(httpBodyDecoded)
+        is UnauthorizedError -> throw UnauthorizedException(httpBodyDecoded)
+      }
+    }
+    val httpBody = httpResponse.body<String>()
+    return try {
+      json.decodeFromString<EscrowDetails>(httpBody)
+    }
+    catch (_: Exception) {
+      throw UnknownException("Unknown API response (HTTP ${httpResponse.status.value})")
+    }
+  }
+
+  /** @suppress */
+  @JvmName("getEscrowDetails")
+  public fun getEscrowDetailsFuture(
+    paymentId: String,
+  ): CompletableFuture<EscrowDetails> = GlobalScope.future { getEscrowDetails(paymentId) }
 
   public val billingKey: BillingKeyClient = BillingKeyClient(apiSecret, apiBase, storeId)
   public val cashReceipt: CashReceiptClient = CashReceiptClient(apiSecret, apiBase, storeId)

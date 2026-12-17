@@ -47,6 +47,10 @@ from ..payment.confirmed_payment_summary import ConfirmedPaymentSummary, _deseri
 from ..common.country import Country, _deserialize_country, _serialize_country
 from ..common.currency import Currency, _deserialize_currency, _serialize_currency
 from ..common.customer_input import CustomerInput, _deserialize_customer_input, _serialize_customer_input
+from ..payment.escrow_delivery import EscrowDelivery, _deserialize_escrow_delivery, _serialize_escrow_delivery
+from ..payment.escrow_details import EscrowDetails, _deserialize_escrow_details, _serialize_escrow_details
+from ..payment.escrow_direct_delivery_input import EscrowDirectDeliveryInput, _deserialize_escrow_direct_delivery_input, _serialize_escrow_direct_delivery_input
+from ..payment.escrow_shipment_input import EscrowShipmentInput, _deserialize_escrow_shipment_input, _serialize_escrow_shipment_input
 from ..payment.get_all_payment_events_by_cursor_response import GetAllPaymentEventsByCursorResponse, _deserialize_get_all_payment_events_by_cursor_response, _serialize_get_all_payment_events_by_cursor_response
 from ..payment.get_all_payments_by_cursor_response import GetAllPaymentsByCursorResponse, _deserialize_get_all_payments_by_cursor_response, _serialize_get_all_payments_by_cursor_response
 from ..payment.get_payment_transactions_response import GetPaymentTransactionsResponse, _deserialize_get_payment_transactions_response, _serialize_get_payment_transactions_response
@@ -3851,3 +3855,959 @@ class PaymentClient:
                 raise UnauthorizedError(error)
             raise UnknownError(error_response)
         return _deserialize_get_payments_response(response.json())
+    def accept_escrow_cancellation(
+        self,
+        *,
+        payment_id: str,
+        idempotency_key: str,
+        reason: Optional[str] = None,
+    ) -> EscrowDetails:
+        """에스크로 취소 요청 수락
+
+        구매자의 취소 요청을 수락하고 전액 환불합니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            idempotency_key (str):
+                재시도할 때도 같은 값을 사용하는 멱등키
+            reason (str, optional):
+                취소 사유
+
+
+        Raises:
+            AcceptEscrowCancellationError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        request_body = {}
+        if self._store_id is not None:
+            request_body["storeId"] = self._store_id
+        request_body["idempotencyKey"] = idempotency_key
+        if reason is not None:
+            request_body["reason"] = reason
+        query = []
+        response = self._sync_client.request(
+            "POST",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/cancel",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+            json=request_body,
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_details(response.json())
+    async def accept_escrow_cancellation_async(
+        self,
+        *,
+        payment_id: str,
+        idempotency_key: str,
+        reason: Optional[str] = None,
+    ) -> EscrowDetails:
+        """에스크로 취소 요청 수락
+
+        구매자의 취소 요청을 수락하고 전액 환불합니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            idempotency_key (str):
+                재시도할 때도 같은 값을 사용하는 멱등키
+            reason (str, optional):
+                취소 사유
+
+
+        Raises:
+            AcceptEscrowCancellationError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        request_body = {}
+        if self._store_id is not None:
+            request_body["storeId"] = self._store_id
+        request_body["idempotencyKey"] = idempotency_key
+        if reason is not None:
+            request_body["reason"] = reason
+        query = []
+        response = await self._async_client.request(
+            "POST",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/cancel",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+            json=request_body,
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_details(response.json())
+    def resend_escrow_confirmation(
+        self,
+        *,
+        payment_id: str,
+        email: Optional[str] = None,
+    ) -> EscrowDetails:
+        """구매확정 요청 메일 재발송
+
+        구매확정 요청 메일을 다시 보냅니다. 구매확정 상태와 기한은 바뀌지 않습니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            email (str, optional):
+                이번 발송에만 사용할 이메일 주소
+
+
+        Raises:
+            ResendEscrowConfirmationError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        request_body = {}
+        if self._store_id is not None:
+            request_body["storeId"] = self._store_id
+        if email is not None:
+            request_body["email"] = email
+        query = []
+        response = self._sync_client.request(
+            "POST",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/confirm-request",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+            json=request_body,
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_details(response.json())
+    async def resend_escrow_confirmation_async(
+        self,
+        *,
+        payment_id: str,
+        email: Optional[str] = None,
+    ) -> EscrowDetails:
+        """구매확정 요청 메일 재발송
+
+        구매확정 요청 메일을 다시 보냅니다. 구매확정 상태와 기한은 바뀌지 않습니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            email (str, optional):
+                이번 발송에만 사용할 이메일 주소
+
+
+        Raises:
+            ResendEscrowConfirmationError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        request_body = {}
+        if self._store_id is not None:
+            request_body["storeId"] = self._store_id
+        if email is not None:
+            request_body["email"] = email
+        query = []
+        response = await self._async_client.request(
+            "POST",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/confirm-request",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+            json=request_body,
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_details(response.json())
+    def register_escrow_delivery(
+        self,
+        *,
+        payment_id: str,
+        product_id: str,
+        shipment: Optional[EscrowShipmentInput] = None,
+        direct: Optional[EscrowDirectDeliveryInput] = None,
+    ) -> EscrowDelivery:
+        """상품별 배송 등록
+
+        택배 또는 직접 전달 중 하나를 입력합니다. 택배는 택배사 코드, 송장번호, 발송 시각이 모두 필요합니다. 직접 전달은 즉시 배송완료됩니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            product_id (str):
+                에스크로 거래 조회 결과의 상품 아이디
+            shipment (EscrowShipmentInput, optional):
+                택배 정보
+            direct (EscrowDirectDeliveryInput, optional):
+                직접 전달 정보
+
+
+        Raises:
+            RegisterEscrowDeliveryError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        request_body = {}
+        if self._store_id is not None:
+            request_body["storeId"] = self._store_id
+        request_body["productId"] = product_id
+        if shipment is not None:
+            request_body["shipment"] = _serialize_escrow_shipment_input(shipment)
+        if direct is not None:
+            request_body["direct"] = _serialize_escrow_direct_delivery_input(direct)
+        query = []
+        response = self._sync_client.request(
+            "POST",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/deliveries",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+            json=request_body,
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_delivery(response.json())
+    async def register_escrow_delivery_async(
+        self,
+        *,
+        payment_id: str,
+        product_id: str,
+        shipment: Optional[EscrowShipmentInput] = None,
+        direct: Optional[EscrowDirectDeliveryInput] = None,
+    ) -> EscrowDelivery:
+        """상품별 배송 등록
+
+        택배 또는 직접 전달 중 하나를 입력합니다. 택배는 택배사 코드, 송장번호, 발송 시각이 모두 필요합니다. 직접 전달은 즉시 배송완료됩니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            product_id (str):
+                에스크로 거래 조회 결과의 상품 아이디
+            shipment (EscrowShipmentInput, optional):
+                택배 정보
+            direct (EscrowDirectDeliveryInput, optional):
+                직접 전달 정보
+
+
+        Raises:
+            RegisterEscrowDeliveryError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        request_body = {}
+        if self._store_id is not None:
+            request_body["storeId"] = self._store_id
+        request_body["productId"] = product_id
+        if shipment is not None:
+            request_body["shipment"] = _serialize_escrow_shipment_input(shipment)
+        if direct is not None:
+            request_body["direct"] = _serialize_escrow_direct_delivery_input(direct)
+        query = []
+        response = await self._async_client.request(
+            "POST",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/deliveries",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+            json=request_body,
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_delivery(response.json())
+    def get_escrow_delivery(
+        self,
+        *,
+        payment_id: str,
+        delivery_id: str,
+    ) -> EscrowDelivery:
+        """상품별 배송 조회
+
+        해당 결제 건의 배송 상태와 수령 정보를 조회합니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            delivery_id (str):
+                배송 아이디
+
+
+        Raises:
+            GetEscrowDeliveryError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        query = []
+        if self._store_id is not None:
+            query.append(("storeId", self._store_id))
+        response = self._sync_client.request(
+            "GET",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/deliveries/{encode_path_parameter(delivery_id)}",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_delivery(response.json())
+    async def get_escrow_delivery_async(
+        self,
+        *,
+        payment_id: str,
+        delivery_id: str,
+    ) -> EscrowDelivery:
+        """상품별 배송 조회
+
+        해당 결제 건의 배송 상태와 수령 정보를 조회합니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            delivery_id (str):
+                배송 아이디
+
+
+        Raises:
+            GetEscrowDeliveryError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        query = []
+        if self._store_id is not None:
+            query.append(("storeId", self._store_id))
+        response = await self._async_client.request(
+            "GET",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/deliveries/{encode_path_parameter(delivery_id)}",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_delivery(response.json())
+    def modify_escrow_delivery(
+        self,
+        *,
+        payment_id: str,
+        delivery_id: str,
+        shipment: Optional[EscrowShipmentInput] = None,
+        direct: Optional[EscrowDirectDeliveryInput] = None,
+    ) -> EscrowDelivery:
+        """상품별 배송 수정
+
+        배송 중인 택배의 송장을 정정하거나 직접 전달로 전환합니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            delivery_id (str):
+                배송 아이디
+            shipment (EscrowShipmentInput, optional):
+                택배 정보
+            direct (EscrowDirectDeliveryInput, optional):
+                직접 전달 정보
+
+
+        Raises:
+            ModifyEscrowDeliveryError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        request_body = {}
+        if self._store_id is not None:
+            request_body["storeId"] = self._store_id
+        if shipment is not None:
+            request_body["shipment"] = _serialize_escrow_shipment_input(shipment)
+        if direct is not None:
+            request_body["direct"] = _serialize_escrow_direct_delivery_input(direct)
+        query = []
+        response = self._sync_client.request(
+            "PATCH",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/deliveries/{encode_path_parameter(delivery_id)}",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+            json=request_body,
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_delivery(response.json())
+    async def modify_escrow_delivery_async(
+        self,
+        *,
+        payment_id: str,
+        delivery_id: str,
+        shipment: Optional[EscrowShipmentInput] = None,
+        direct: Optional[EscrowDirectDeliveryInput] = None,
+    ) -> EscrowDelivery:
+        """상품별 배송 수정
+
+        배송 중인 택배의 송장을 정정하거나 직접 전달로 전환합니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+            delivery_id (str):
+                배송 아이디
+            shipment (EscrowShipmentInput, optional):
+                택배 정보
+            direct (EscrowDirectDeliveryInput, optional):
+                직접 전달 정보
+
+
+        Raises:
+            ModifyEscrowDeliveryError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        request_body = {}
+        if self._store_id is not None:
+            request_body["storeId"] = self._store_id
+        if shipment is not None:
+            request_body["shipment"] = _serialize_escrow_shipment_input(shipment)
+        if direct is not None:
+            request_body["direct"] = _serialize_escrow_direct_delivery_input(direct)
+        query = []
+        response = await self._async_client.request(
+            "PATCH",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow/deliveries/{encode_path_parameter(delivery_id)}",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+            json=request_body,
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_delivery(response.json())
+    def get_escrow_details(
+        self,
+        *,
+        payment_id: str,
+    ) -> EscrowDetails:
+        """에스크로 거래 조회
+
+        상품별 배송 등록에 사용할 상품 아이디와 현재 거래 상태를 조회합니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+
+
+        Raises:
+            GetEscrowDetailsError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        query = []
+        if self._store_id is not None:
+            query.append(("storeId", self._store_id))
+        response = self._sync_client.request(
+            "GET",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_details(response.json())
+    async def get_escrow_details_async(
+        self,
+        *,
+        payment_id: str,
+    ) -> EscrowDetails:
+        """에스크로 거래 조회
+
+        상품별 배송 등록에 사용할 상품 아이디와 현재 거래 상태를 조회합니다.
+
+        Args:
+            payment_id (str):
+                결제 건 아이디
+
+
+        Raises:
+            GetEscrowDetailsError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        query = []
+        if self._store_id is not None:
+            query.append(("storeId", self._store_id))
+        response = await self._async_client.request(
+            "GET",
+            f"{self._base_url}/payments/{encode_path_parameter(payment_id)}/escrow",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_payment_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotFoundError(error)
+            try:
+                error = _deserialize_payment_not_paid_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PaymentNotPaidError(error)
+            try:
+                error = _deserialize_pg_provider_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise PgProviderError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_escrow_details(response.json())

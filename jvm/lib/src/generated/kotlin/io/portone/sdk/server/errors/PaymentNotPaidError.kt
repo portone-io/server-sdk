@@ -9,6 +9,6 @@ import kotlinx.serialization.Serializable
 @SerialName("PAYMENT_NOT_PAID")
 internal data class PaymentNotPaidError(
   override val message: String? = null,
-) : ApplyEscrowLogisticsError.Recognized, CancelPaymentError.Recognized, CapturePaymentError.Recognized, ConfirmEscrowError.Recognized, ModifyEscrowLogisticsError.Recognized, RegisterStoreReceiptError.Recognized
+) : AcceptEscrowCancellationError.Recognized, ApplyEscrowLogisticsError.Recognized, CancelPaymentError.Recognized, CapturePaymentError.Recognized, ConfirmEscrowError.Recognized, GetEscrowDeliveryError.Recognized, GetEscrowDetailsError.Recognized, ModifyEscrowDeliveryError.Recognized, ModifyEscrowLogisticsError.Recognized, RegisterEscrowDeliveryError.Recognized, RegisterStoreReceiptError.Recognized, ResendEscrowConfirmationError.Recognized
 
 
