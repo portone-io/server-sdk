@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from portone_server_sdk import PaymentClient
+from portone_server_sdk import PaymentClient, PaymentSessionClient
 from portone_server_sdk.common import PageInput
 from portone_server_sdk.errors import (
     PaymentAlreadyCancelledError,
@@ -26,8 +26,8 @@ def mock_client():
 
     clients = []
 
-    def make_client(store_id=None):
-        client = PaymentClient(
+    def make_client(store_id=None, client_class=PaymentClient):
+        client = client_class(
             secret="test-secret", base_url="https://api.portone.io", store_id=store_id
         )
         client._sync_client.close()
@@ -46,6 +46,26 @@ def assert_request(request, method, raw_path, body=b""):
     assert request.content == body
     assert request.headers["Authorization"] == "PortOne test-secret"
     assert request.headers["User-Agent"]
+
+
+def test_create_payment_session_uses_required_store_id(mock_client):
+    make_client, requests, response = mock_client
+    response["json"] = {
+        "sessionId": "session-1",
+        "url": "https://example.com/checkout",
+        "expiresAt": "2026-01-01T00:00:00Z",
+    }
+    client = make_client(store_id="default", client_class=PaymentSessionClient)
+    client.create_payment_session(
+        store_id="requested",
+        payment_id="payment-1",
+        profile_key="profile",
+        country="KR",
+        currency="KRW",
+        total_amount=1000,
+        order_name="Test order",
+    )
+    assert json.loads(requests[0].content)["storeId"] == "requested"
 
 
 def test_get_payments_without_params(mock_client):

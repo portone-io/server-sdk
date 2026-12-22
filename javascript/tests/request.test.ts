@@ -62,6 +62,16 @@ function expectRequest(
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("exposes subscription operations and subclients on the same client", async () => {
+	const subscriptions = sdk.SubscriptionClient({ secret: "test-secret" });
+	expect(subscriptions.customer.getSubscriptionCustomer).toBeTypeOf("function");
+	const fetchMock = mockFetch({ type: "SUBSCRIPTION_NOT_FOUND" }, 404);
+	await expect(
+		subscriptions.getSubscription({ subscriptionId: "sub-1" }),
+	).rejects.toBeInstanceOf(sdk.Subscription.GetSubscriptionError);
+	expectRequest(fetchMock, "GET", "/subscriptions/sub-1");
+});
+
 describe("payment requests", () => {
 	it.each([
 		200, 502,
