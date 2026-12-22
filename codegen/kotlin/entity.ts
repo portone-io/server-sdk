@@ -299,6 +299,8 @@ export function generateEntity(
             }
             break
           case "string":
+            writer.writeLine(`val additionalProperties: Map<String, String>,`)
+            break
           case "number":
           case "boolean":
           case "object":
