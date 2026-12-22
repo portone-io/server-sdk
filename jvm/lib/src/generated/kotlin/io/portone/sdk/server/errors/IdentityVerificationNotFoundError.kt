@@ -9,6 +9,6 @@ import kotlinx.serialization.Serializable
 @SerialName("IDENTITY_VERIFICATION_NOT_FOUND")
 internal data class IdentityVerificationNotFoundError(
   override val message: String? = null,
-) : ConfirmIdentityVerificationError.Recognized, GetIdentityVerificationError.Recognized, ResendIdentityVerificationError.Recognized, SendIdentityVerificationError.Recognized
+) : ConfirmIdentityVerificationError.Recognized, DeleteIdentityVerificationError.Recognized, GetIdentityVerificationError.Recognized, ResendIdentityVerificationError.Recognized, SendIdentityVerificationError.Recognized
 
 

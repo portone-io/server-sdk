@@ -9,13 +9,17 @@ portone_server_sdk
 
    auth
    b2b
+   checkout_profile
    common
    errors
    identity_verification
    payment
+   payment_session
    pg_specific
    platform
    reconciliation
+   smart_routing
+   subscription
    webhook
    B2bClient
    TaxInvoiceClient
@@ -37,8 +41,17 @@ portone_server_sdk
    AdditionalFeatureClient
    PaymentScheduleClient
    PromotionClient
+   CheckoutProfileClient
+   SubscriptionClient
+   CustomerClient
+   DiscountClient
+   InvoiceEmailTemplateClient
+   InvoiceClient
+   ProductClient
    IdentityVerificationClient
    PgSpecificClient
    AuthClient
    ReconciliationClient
+   PaymentSessionClient
+   SmartRoutingClient
    PortOneClient

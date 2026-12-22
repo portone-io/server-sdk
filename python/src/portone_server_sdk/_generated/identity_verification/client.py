@@ -4,18 +4,20 @@ import json
 from httpx import AsyncClient, Client as SyncClient
 from ..._user_agent import USER_AGENT
 from typing import Optional
-from ..errors import ChannelNotFoundError, ForbiddenError, IdentityVerificationAlreadySentError, IdentityVerificationAlreadyVerifiedError, IdentityVerificationNotFoundError, IdentityVerificationNotSentError, InvalidRequestError, MaxTransactionCountReachedError, PgProviderError, UnauthorizedError, UnknownError
+from ..errors import ChannelNotFoundError, ForbiddenError, IdentityVerificationAlreadySentError, IdentityVerificationAlreadyVerifiedError, IdentityVerificationNotFoundError, IdentityVerificationNotSentError, IdentityVerificationNotVerifiedError, InvalidRequestError, MaxTransactionCountReachedError, PgProviderError, UnauthorizedError, UnknownError
 from ..common.channel_not_found_error import _deserialize_channel_not_found_error
 from ..common.forbidden_error import _deserialize_forbidden_error
 from ..identity_verification.identity_verification_already_sent_error import _deserialize_identity_verification_already_sent_error
 from ..identity_verification.identity_verification_already_verified_error import _deserialize_identity_verification_already_verified_error
 from ..identity_verification.identity_verification_not_found_error import _deserialize_identity_verification_not_found_error
 from ..identity_verification.identity_verification_not_sent_error import _deserialize_identity_verification_not_sent_error
+from ..identity_verification.identity_verification_not_verified_error import _deserialize_identity_verification_not_verified_error
 from ..common.invalid_request_error import _deserialize_invalid_request_error
 from ..common.max_transaction_count_reached_error import _deserialize_max_transaction_count_reached_error
 from ..common.pg_provider_error import _deserialize_pg_provider_error
 from ..common.unauthorized_error import _deserialize_unauthorized_error
 from ..identity_verification.confirm_identity_verification_response import ConfirmIdentityVerificationResponse, _deserialize_confirm_identity_verification_response, _serialize_confirm_identity_verification_response
+from ..identity_verification.delete_identity_verification_response import DeleteIdentityVerificationResponse, _deserialize_delete_identity_verification_response, _serialize_delete_identity_verification_response
 from ..identity_verification.get_identity_verifications_response import GetIdentityVerificationsResponse, _deserialize_get_identity_verifications_response, _serialize_get_identity_verifications_response
 from ..identity_verification.identity_verification import IdentityVerification, _deserialize_identity_verification, _serialize_identity_verification
 from ..identity_verification.identity_verification_filter_input import IdentityVerificationFilterInput, _deserialize_identity_verification_filter_input, _serialize_identity_verification_filter_input
@@ -726,6 +728,136 @@ class IdentityVerificationClient:
                 raise UnauthorizedError(error)
             raise UnknownError(error_response)
         return _deserialize_identity_verification(response.json())
+    def delete_identity_verification(
+        self,
+        *,
+        identity_verification_id: str,
+    ) -> DeleteIdentityVerificationResponse:
+        """본인인증 삭제
+
+        인증 완료된 본인인증 건을 개인정보와 함께 삭제합니다. 상점의 보관기간 설정과 관계없이 즉시 적용되며 되돌릴 수 없습니다.
+
+        Args:
+            identity_verification_id (str):
+                본인인증 아이디
+
+
+        Raises:
+            DeleteIdentityVerificationError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        query = []
+        if self._store_id is not None:
+            query.append(("storeId", self._store_id))
+        response = self._sync_client.request(
+            "DELETE",
+            f"{self._base_url}/identity-verifications/{encode_path_parameter(identity_verification_id)}",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_identity_verification_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise IdentityVerificationNotFoundError(error)
+            try:
+                error = _deserialize_identity_verification_not_verified_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise IdentityVerificationNotVerifiedError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_delete_identity_verification_response(response.json())
+    async def delete_identity_verification_async(
+        self,
+        *,
+        identity_verification_id: str,
+    ) -> DeleteIdentityVerificationResponse:
+        """본인인증 삭제
+
+        인증 완료된 본인인증 건을 개인정보와 함께 삭제합니다. 상점의 보관기간 설정과 관계없이 즉시 적용되며 되돌릴 수 없습니다.
+
+        Args:
+            identity_verification_id (str):
+                본인인증 아이디
+
+
+        Raises:
+            DeleteIdentityVerificationError: API 호출이 실패한 경우
+            ValueError: 현재 SDK 버전에서 지원하지 않는 API 응답을 받은 경우
+        """
+        query = []
+        if self._store_id is not None:
+            query.append(("storeId", self._store_id))
+        response = await self._async_client.request(
+            "DELETE",
+            f"{self._base_url}/identity-verifications/{encode_path_parameter(identity_verification_id)}",
+            params=query,
+            headers={
+                "Authorization": f"PortOne {self._secret}",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        if response.status_code != 200:
+            error_response = response.json()
+            error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
+                error = _deserialize_identity_verification_not_found_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise IdentityVerificationNotFoundError(error)
+            try:
+                error = _deserialize_identity_verification_not_verified_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise IdentityVerificationNotVerifiedError(error)
+            try:
+                error = _deserialize_invalid_request_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise InvalidRequestError(error)
+            try:
+                error = _deserialize_unauthorized_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise UnauthorizedError(error)
+            raise UnknownError(error_response)
+        return _deserialize_delete_identity_verification_response(response.json())
     def get_identity_verifications(
         self,
         *,
@@ -735,7 +867,7 @@ class IdentityVerificationClient:
     ) -> GetIdentityVerificationsResponse:
         """본인인증 내역 다건 조회
 
-        주어진 조건에 맞는 본인인증 내역들을 페이지 기반으로 조회합니다.
+        주어진 조건에 맞는 본인인증 내역들을 페이지 기반으로 조회합니다. 이용시 tech.support@portone.io에 이용 목적과 기간을 보내 주세요.
 
         Args:
             page (PageInput, optional):
@@ -804,7 +936,7 @@ class IdentityVerificationClient:
     ) -> GetIdentityVerificationsResponse:
         """본인인증 내역 다건 조회
 
-        주어진 조건에 맞는 본인인증 내역들을 페이지 기반으로 조회합니다.
+        주어진 조건에 맞는 본인인증 내역들을 페이지 기반으로 조회합니다. 이용시 tech.support@portone.io에 이용 목적과 기간을 보내 주세요.
 
         Args:
             page (PageInput, optional):

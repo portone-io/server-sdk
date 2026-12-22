@@ -18,21 +18,36 @@ from portone_server_sdk.payment.cash_receipt import CashReceiptClient
 from portone_server_sdk.payment.additional_feature import AdditionalFeatureClient
 from portone_server_sdk.payment.payment_schedule import PaymentScheduleClient
 from portone_server_sdk.payment.promotion import PromotionClient
+from portone_server_sdk.checkout_profile import CheckoutProfileClient
+from portone_server_sdk.subscription import SubscriptionClient
+from portone_server_sdk.subscription.customer import CustomerClient
+from portone_server_sdk.subscription.discount import DiscountClient
+from portone_server_sdk.subscription.invoice_email_template import (
+    InvoiceEmailTemplateClient,
+)
+from portone_server_sdk.subscription.invoice import InvoiceClient
+from portone_server_sdk.subscription.product import ProductClient
 from portone_server_sdk.identity_verification import IdentityVerificationClient
 from portone_server_sdk.pg_specific import PgSpecificClient
 from portone_server_sdk.auth import AuthClient
 from portone_server_sdk.reconciliation import ReconciliationClient
+from portone_server_sdk.payment_session import PaymentSessionClient
+from portone_server_sdk.smart_routing import SmartRoutingClient
 
 from . import (
     auth,
     b2b,
+    checkout_profile,
     common,
     errors,
     identity_verification,
     payment,
+    payment_session,
     pg_specific,
     platform,
     reconciliation,
+    smart_routing,
+    subscription,
     webhook,
 )
 
@@ -48,30 +63,43 @@ __all__ = [
     "BulkAccountTransferClient",
     "BulkPayoutClient",
     "CashReceiptClient",
+    "CheckoutProfileClient",
     "CompanyClient",
     "CounterpartyClient",
+    "CustomerClient",
+    "DiscountClient",
     "IdentityVerificationClient",
+    "InvoiceClient",
+    "InvoiceEmailTemplateClient",
     "PartnerClient",
     "PartnerSettlementClient",
     "PaymentClient",
     "PaymentScheduleClient",
+    "PaymentSessionClient",
     "PayoutClient",
     "PgSpecificClient",
     "PlatformClient",
     "PolicyClient",
     "PortOneClient",
+    "ProductClient",
     "PromotionClient",
     "ReconciliationClient",
+    "SmartRoutingClient",
+    "SubscriptionClient",
     "TaxInvoiceClient",
     "TransferClient",
     "auth",
     "b2b",
+    "checkout_profile",
     "common",
     "errors",
     "identity_verification",
     "payment",
+    "payment_session",
     "pg_specific",
     "platform",
     "reconciliation",
+    "smart_routing",
+    "subscription",
     "webhook",
 ]

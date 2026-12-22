@@ -485,7 +485,7 @@ export type PartnerClient = {
 	/**
 	 * 파트너 거래처 연동
 	 *
-	 * 파트너를 거래처에 연동합니다.
+	 * 파트너를 거래처에 연동합니다. 팝빌 자동 가입이 진행되니 거래처 연동 전 파트너에게 안내가 필요합니다.
 	 *
 	 * @throws {@link ConnectPartnerCounterpartyError}
 	 */
@@ -504,7 +504,7 @@ export type PartnerClient = {
 	/**
 	 * 파트너 일괄 거래처 연동
 	 *
-	 * 파트너들을 일괄 거래처 연동합니다.
+	 * 파트너들을 일괄 거래처 연동합니다. 팝빌 자동 가입이 진행되니 거래처 연동 전 파트너에게 안내가 필요합니다.
 	 *
 	 * @throws {@link ConnectBulkPartnerCounterpartyError}
 	 */

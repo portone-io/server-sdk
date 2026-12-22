@@ -55,4 +55,6 @@ export type EasyPayProvider =
 	| "MAYA"
 	| "QRIS"
 	| "THAI_QR"
+	| "GOOGLE_PAY"
+	| "ROCKET_PAY"
 	| string & {}

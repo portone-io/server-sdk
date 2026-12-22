@@ -1,6 +1,9 @@
 from .._generated.identity_verification.errors.confirm_identity_verification_error import (
     ConfirmIdentityVerificationError,
 )
+from .._generated.identity_verification.errors.delete_identity_verification_error import (
+    DeleteIdentityVerificationError,
+)
 from .._generated.identity_verification.errors.get_identity_verification_error import (
     GetIdentityVerificationError,
 )
@@ -19,6 +22,9 @@ from .._generated.identity_verification.confirm_identity_verification_body impor
 )
 from .._generated.identity_verification.confirm_identity_verification_response import (
     ConfirmIdentityVerificationResponse,
+)
+from .._generated.identity_verification.delete_identity_verification_response import (
+    DeleteIdentityVerificationResponse,
 )
 from .._generated.identity_verification.failed_identity_verification import (
     FailedIdentityVerification,
@@ -87,6 +93,7 @@ from .._generated.identity_verification.client import IdentityVerificationClient
 
 __all__ = [
     "ConfirmIdentityVerificationError",
+    "DeleteIdentityVerificationError",
     "GetIdentityVerificationError",
     "GetIdentityVerificationsError",
     "ResendIdentityVerificationError",
@@ -94,6 +101,7 @@ __all__ = [
     "Carrier",
     "ConfirmIdentityVerificationBody",
     "ConfirmIdentityVerificationResponse",
+    "DeleteIdentityVerificationResponse",
     "FailedIdentityVerification",
     "GetIdentityVerificationsBody",
     "GetIdentityVerificationsResponse",

@@ -18,6 +18,8 @@ import io.portone.sdk.server.USER_AGENT
 import io.portone.sdk.server.common.Country
 import io.portone.sdk.server.errors.ConfirmPaymentwallDeliveryError
 import io.portone.sdk.server.errors.ConfirmPaymentwallDeliveryException
+import io.portone.sdk.server.errors.ForbiddenError
+import io.portone.sdk.server.errors.ForbiddenException
 import io.portone.sdk.server.errors.GetKakaopayPaymentOrderError
 import io.portone.sdk.server.errors.GetKakaopayPaymentOrderException
 import io.portone.sdk.server.errors.InvalidRequestError
@@ -265,6 +267,7 @@ public class PgSpecificClient(
         throw UnknownException("Unknown API error (HTTP ${httpResponse.status.value})")
       }
       when (httpBodyDecoded) {
+        is ForbiddenError -> throw ForbiddenException(httpBodyDecoded)
         is InvalidRequestError -> throw InvalidRequestException(httpBodyDecoded)
         is PaymentNotFoundError -> throw PaymentNotFoundException(httpBodyDecoded)
         is UnauthorizedError -> throw UnauthorizedException(httpBodyDecoded)

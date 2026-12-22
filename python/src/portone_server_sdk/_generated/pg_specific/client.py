@@ -4,7 +4,8 @@ import json
 from httpx import AsyncClient, Client as SyncClient
 from ..._user_agent import USER_AGENT
 from typing import Optional
-from ..errors import InvalidRequestError, PaymentNotFoundError, UnauthorizedError, UnknownError
+from ..errors import ForbiddenError, InvalidRequestError, PaymentNotFoundError, UnauthorizedError, UnknownError
+from ..common.forbidden_error import _deserialize_forbidden_error
 from ..common.invalid_request_error import _deserialize_invalid_request_error
 from ..common.payment_not_found_error import _deserialize_payment_not_found_error
 from ..common.unauthorized_error import _deserialize_unauthorized_error
@@ -292,6 +293,12 @@ class PgSpecificClient:
             error_response = response.json()
             error = None
             try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
+            try:
                 error = _deserialize_invalid_request_error(error_response)
             except Exception:
                 pass
@@ -462,6 +469,12 @@ class PgSpecificClient:
         if response.status_code != 200:
             error_response = response.json()
             error = None
+            try:
+                error = _deserialize_forbidden_error(error_response)
+            except Exception:
+                pass
+            if error is not None:
+                raise ForbiddenError(error)
             try:
                 error = _deserialize_invalid_request_error(error_response)
             except Exception:

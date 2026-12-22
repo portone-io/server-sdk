@@ -3,6 +3,7 @@ import type { Unrecognized } from "./../../utils/unrecognized"
 import { encodePathParameter, USER_AGENT, type PortOneClientInit } from "../../client"
 import type { ChannelNotFoundError } from "../../generated/common/ChannelNotFoundError"
 import type { ConfirmIdentityVerificationResponse } from "../../generated/identityVerification/ConfirmIdentityVerificationResponse"
+import type { DeleteIdentityVerificationResponse } from "../../generated/identityVerification/DeleteIdentityVerificationResponse"
 import type { ForbiddenError } from "../../generated/common/ForbiddenError"
 import type { GetIdentityVerificationsResponse } from "../../generated/identityVerification/GetIdentityVerificationsResponse"
 import type { IdentityVerification } from "../../generated/identityVerification/IdentityVerification"
@@ -12,6 +13,7 @@ import type { IdentityVerificationFilterInput } from "../../generated/identityVe
 import type { IdentityVerificationMethod } from "../../generated/identityVerification/IdentityVerificationMethod"
 import type { IdentityVerificationNotFoundError } from "../../generated/identityVerification/IdentityVerificationNotFoundError"
 import type { IdentityVerificationNotSentError } from "../../generated/identityVerification/IdentityVerificationNotSentError"
+import type { IdentityVerificationNotVerifiedError } from "../../generated/identityVerification/IdentityVerificationNotVerifiedError"
 import type { IdentityVerificationOperator } from "../../generated/identityVerification/IdentityVerificationOperator"
 import type { IdentityVerificationSortInput } from "../../generated/identityVerification/IdentityVerificationSortInput"
 import type { InvalidRequestError } from "../../generated/common/InvalidRequestError"
@@ -168,6 +170,36 @@ export function IdentityVerificationClient(init: PortOneClientInit): IdentityVer
 			}
 			return response.json()
 		},
+		deleteIdentityVerification: async (
+			options: {
+				identityVerificationId: string,
+				storeId?: string,
+			}
+		): Promise<DeleteIdentityVerificationResponse> => {
+			const {
+				identityVerificationId,
+				storeId,
+			} = options
+			const query = [
+				["storeId", storeId],
+			]
+				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
+				.join("&")
+			const response = await fetch(
+				new URL(`/identity-verifications/${encodePathParameter(identityVerificationId)}?${query}`, baseUrl),
+				{
+					method: "DELETE",
+					headers: {
+						Authorization: `PortOne ${secret}`,
+						"User-Agent": USER_AGENT,
+					},
+				},
+			)
+			if (!response.ok) {
+				throw new DeleteIdentityVerificationError(await response.json())
+			}
+			return response.json()
+		},
 		getIdentityVerifications: async (
 			options?: {
 				page?: PageInput,
@@ -301,9 +333,28 @@ export type IdentityVerificationClient = {
 		}
 	) => Promise<IdentityVerification>
 	/**
+	 * 본인인증 삭제
+	 *
+	 * 인증 완료된 본인인증 건을 개인정보와 함께 삭제합니다. 상점의 보관기간 설정과 관계없이 즉시 적용되며 되돌릴 수 없습니다.
+	 *
+	 * @throws {@link DeleteIdentityVerificationError}
+	 */
+	deleteIdentityVerification: (
+		options: {
+			/** 본인인증 아이디 */
+			identityVerificationId: string,
+			/**
+			 * 상점 아이디
+			 *
+			 * 접근 권한이 있는 상점 아이디만 입력 가능하며, 미입력시 인증 정보의 상점 아이디를 사용합니다.
+			 */
+			storeId?: string,
+		}
+	) => Promise<DeleteIdentityVerificationResponse>
+	/**
 	 * 본인인증 내역 다건 조회
 	 *
-	 * 주어진 조건에 맞는 본인인증 내역들을 페이지 기반으로 조회합니다.
+	 * 주어진 조건에 맞는 본인인증 내역들을 페이지 기반으로 조회합니다. 이용시 tech.support@portone.io에 이용 목적과 기간을 보내 주세요.
 	 *
 	 * @throws {@link GetIdentityVerificationsError}
 	 */
@@ -360,6 +411,15 @@ export class GetIdentityVerificationError extends IdentityVerificationError {
 		super(data)
 		Object.setPrototypeOf(this, GetIdentityVerificationError.prototype)
 		this.name = "GetIdentityVerificationError"
+	}
+}
+export class DeleteIdentityVerificationError extends IdentityVerificationError {
+	declare readonly data: ForbiddenError | IdentityVerificationNotFoundError | IdentityVerificationNotVerifiedError | InvalidRequestError | UnauthorizedError | { readonly type: Unrecognized }
+	/** @ignore */
+	constructor(data: ForbiddenError | IdentityVerificationNotFoundError | IdentityVerificationNotVerifiedError | InvalidRequestError | UnauthorizedError | { readonly type: Unrecognized }) {
+		super(data)
+		Object.setPrototypeOf(this, DeleteIdentityVerificationError.prototype)
+		this.name = "DeleteIdentityVerificationError"
 	}
 }
 export class GetIdentityVerificationsError extends IdentityVerificationError {

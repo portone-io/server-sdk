@@ -1,4 +1,4 @@
-import type { IssueCashReceiptCustomerInputIdentityNumberType } from "./../../payment/cashReceipt/IssueCashReceiptCustomerInputIdentityNumberType"
+import type { IssueCashReceiptCustomerInputIdentityNumberType } from "./../../common/IssueCashReceiptCustomerInputIdentityNumberType"
 /** 현금영수증 발급 시 고객 관련 입력 정보 */
 export type IssueCashReceiptCustomerInput = {
 	/** 고객 식별값 */
