@@ -64,7 +64,7 @@ export function writeOperation(
   const params = operation.params.path
     .concat(operation.params.query)
     .concat(requestBody)
-    .filter(({ name }) => name !== "storeId")
+    .filter(({ name, required }) => name !== "storeId" || required)
   const paramDescription = params
     .map((property) => {
       const block = ([] as string[])

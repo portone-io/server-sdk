@@ -19,8 +19,11 @@ const excludeOperation = new Set([
 ])
 
 function normalizeCategory(category: string | null): string {
-  const nonNull = category ?? "platform"
-  return nonNull
+  // Repeated segments (e.g. subscription.subscription) would give the
+  // parent and child identical client and error class names.
+  return (category ?? "platform").split(".")
+    .filter((part, i, parts) => part !== parts[i - 1])
+    .join(".")
 }
 
 export function packageSchema(): Package {

@@ -34,7 +34,7 @@ export function writeOperation(
   const params = operation.params.path
     .concat(operation.params.query)
     .concat(requestBody)
-    .filter(({ name }) => name !== "storeId")
+    .filter((property) => !usesClientStoreId(property))
   if (async) {
     writer.writeLine(`async def ${toSnakeCase(operation.id)}_async(`)
   } else {
@@ -255,11 +255,15 @@ function fetchBodyProperties(
   return properties
 }
 
+function usesClientStoreId(property: Property) {
+  return property.name === "storeId" && !property.required
+}
+
 function writeRequestBody(writer: Writer, body: Property[]) {
   if (body.length === 0) return
   writer.writeLine("request_body = {}")
   for (const property of body) {
-    const name = property.name === "storeId"
+    const name = usesClientStoreId(property)
       ? "self._store_id"
       : filterName(property.name)
     if (!property.required) {
@@ -298,7 +302,7 @@ function writeQuery(
 ) {
   writer.writeLine("query = []")
   for (const property of query) {
-    const name = property.name === "storeId"
+    const name = usesClientStoreId(property)
       ? "self._store_id"
       : filterName(property.name)
     writer.writeLine(`if ${name} is not None:`)
