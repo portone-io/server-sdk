@@ -74,7 +74,7 @@ export function IdentityVerificationClient(init: PortOneClientInit): IdentityVer
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -151,7 +151,7 @@ export function IdentityVerificationClient(init: PortOneClientInit): IdentityVer
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -181,7 +181,7 @@ export function IdentityVerificationClient(init: PortOneClientInit): IdentityVer
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")

@@ -214,7 +214,7 @@ export function BillingKeyClient(init: PortOneClientInit): BillingKeyClient {
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -250,7 +250,7 @@ export function BillingKeyClient(init: PortOneClientInit): BillingKeyClient {
 				skipWebhook,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 				["reason", reason],
 				["requester", requester],
 				["skipWebhook", skipWebhook],

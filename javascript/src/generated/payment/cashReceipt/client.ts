@@ -135,7 +135,7 @@ export function CashReceiptClient(init: PortOneClientInit): CashReceiptClient {
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -165,7 +165,7 @@ export function CashReceiptClient(init: PortOneClientInit): CashReceiptClient {
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")

@@ -210,16 +210,17 @@ function fetchBodyProperties(
   return properties
 }
 
+function requestValue(name: string): string {
+  return name === "storeId" ? "storeId ?? init.storeId" : name
+}
+
 function writeRequestBody(writer: Writer, body: Property[]) {
   if (body.length === 0) return
   writer.writeLine("const requestBody = JSON.stringify({")
   writer.indent()
-  for (const property of body) {
-    if (property.name === "storeId") {
-      writer.writeLine("storeId: storeId ?? init.storeId,")
-    } else {
-      writer.writeLine(`${property.name},`)
-    }
+  for (const { name } of body) {
+    const value = requestValue(name)
+    writer.writeLine(value === name ? `${name},` : `${name}: ${value},`)
   }
   writer.outdent()
   writer.writeLine("})")
@@ -230,8 +231,8 @@ function writeQuery(writer: Writer, query: Property[]): boolean {
   if (query.length === 0) return false
   writer.writeLine("const query = [")
   writer.indent()
-  for (const property of query) {
-    writer.writeLine(`["${property.name}", ${property.name}],`)
+  for (const { name } of query) {
+    writer.writeLine(`["${name}", ${requestValue(name)}],`)
   }
   writer.outdent()
   writer.writeLine("]")
