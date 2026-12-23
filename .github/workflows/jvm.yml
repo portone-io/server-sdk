@@ -64,19 +64,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Publish package
-        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
+      # Upload and validate only. A maintainer releases the deployment from the
+      # Central Portal, like the npm release waits for staged-publish approval.
+      - name: Upload package to the Central Portal
+        run: ./gradlew publishToMavenCentral --no-configuration-cache
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.ORG_GRADLE_PROJECT_MAVENCENTRALUSERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.ORG_GRADLE_PROJECT_MAVENCENTRALPASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.ORG_GRADLE_PROJECT_SIGNINGINMEMORYKEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.ORG_GRADLE_PROJECT_SIGNINGINMEMORYKEYID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.ORG_GRADLE_PROJECT_SIGNINGINMEMORYKEYPASSWORD }}
-      - name: Send a Slack notification if a publish happens
+      - name: Send a Slack notification that a deployment awaits release
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           export VERSION=$(cut -c '16-' <<< "${GITHUB_REF}")
           curl -X POST -H 'Content-type: application/json'\
-            --data '{"blocks":[{"type":"section","text":{"type":"mrkdwn","text":"Maven Central에 `io.portone:server-sdk` 버전 *v'"$VERSION"'* 가 배포되었습니다 :rocket:"}},{"type":"actions","elements":[{"type":"button","text":{"type":"plain_text","text":"Maven 페이지 보기"},"value":"show_maven_page","url":"https://central.sonatype.com/artifact/io.portone/server-sdk/'"$VERSION"'","action_id":"show_maven_page"}]}]}'\
+            --data '{"blocks":[{"type":"section","text":{"type":"mrkdwn","text":"`io.portone:server-sdk` 버전 *v'"$VERSION"'* 을 Maven Central에 업로드했습니다. Central Portal에서 Publish하면 배포됩니다."}},{"type":"actions","elements":[{"type":"button","text":{"type":"plain_text","text":"Central Portal 열기"},"value":"show_central_deployments","url":"https://central.sonatype.com/publishing/deployments","action_id":"show_central_deployments"}]}]}'\
             "$SLACK_WEBHOOK_URL"
