@@ -68,6 +68,20 @@
 
 - b6c803c: API 업데이트
 
+  - 결제 취소 요청 취소 API(`stopPaymentCancellation`) 추가 및 `PaymentCancellationNotFoundError`, `PaymentCancellationNotPendingError` 에러 추가
+  - PG사 카드 프로모션 조회 API(`getPgCardPromotions`) 추가
+  - 거래대사 부가세 내역 조회 API(`getPaymentReconciliationSettlementVatReport`, `getPaymentReconciliationTransactionVatReport`) 추가
+  - 세금계산서 다건 조회에 `sort`(정렬 조건) 추가
+  - 결제 취소 시 `refundEmail`(환불 이메일), `skipWebhook`(웹훅 생략 여부) 필드 추가
+  - 결제 완료 건에 `cancellations`(결제 취소 요청 내역) 필드 추가
+  - 수기 결제 입력에 `bypass` 필드 추가
+  - 현금영수증 발급 고객 정보에 `identityNumberType`(고객 식별값 유형) 필드 추가
+  - 본인인증 내역에 `pgTxId` 필드 추가
+  - 암호화폐 결제수단(`PaymentMethodCrypto`, `PaymentMethodType.CRYPTO`) 추가
+  - `PgProvider`에 `MOBILIANS_V2`, `TRIPLE_A`, `PgCompany`에 `TRIPLE_A`, `EasyPayProvider`에 `MONEYTREE` 추가
+  - `PaymentWebhookTrigger`에 `ASYNC_PAY_PENDING` 추가
+  - `DateRange`를 `platform`에서 `common`으로 이동
+
 ## 0.18.0
 
 ### Minor Changes
@@ -106,6 +120,19 @@
 
 - 2f9addb: API 업데이트
 
+  - 세금계산서(B2B) API 추가: 임시 저장/수정, 발행 승인, 즉시 정발행, 역발행 요청/취소/거부, 국세청 즉시 전송, 조회/다건 조회/삭제, 첨부파일, 팝업·프린트·PDF URL 조회, 엑셀 다운로드, 일괄 세금계산서 조회
+  - 결제·빌링키 수동 승인 API(`confirmPayment`, `confirmBillingKey`, `confirmBillingKeyIssueAndPay`) 추가
+  - 결제 이벤트 커서 기반 대용량 다건 조회 API(`getAllPaymentEventsByCursor`) 추가
+  - 플랫폼 일괄 이체 내역 다건 조회 API(`getPlatformBulkAccountTransfers`) 추가
+  - `InformationMismatchError`, `InvalidPaymentTokenError`, `BillingKeyAlreadyIssuedError` 에러 추가
+  - 고객 정보에 `birthMonth`, `birthDay` 필드 추가 및 현금영수증 다건 조회 필터에 `types` 추가
+  - 플랫폼 지급 건에 세금계산서·정산 내역서 정보 및 관련 필터 추가, 계좌 이체 내역에 상태(`status`)·계좌 아이디 등 필드와 필터 추가
+  - `PlatformPayoutStatus`에 `CONFIRMED`, `PlatformPartnerSettlementStatus`에 `CANCELLED`, `CONFIRMED`, `PlatformBulkTaskType`에 `SEND_PAYOUT_SETTLEMENT_STATEMENTS` 추가
+  - 가상계좌 수기 결제 시 `cashReceipt`를 선택 입력으로 변경
+  - **[Breaking]** `PlatformBulkPayoutStatus`에서 `SCHEDULED`, `STOPPED` 제거(`POST_PROCESS_PENDING` 추가) 및 `PlatformBulkPayout`의 `arePayoutsGenerated`, `scheduledAt` 필드 제거
+  - **[Breaking]** 계좌 이체 상태 타입 `Status`를 `PlatformAccountTransferStatus`로 이름 변경, `PlatformWithdrawalAccountTransfer.sequenceNumber`를 선택 필드로 변경
+  - **[Breaking]** `B2bExternalServiceError`, `B2bNotEnabledError`를 `platform/company`에서 `b2b`로 이동
+
 ### Patch Changes
 
 - 2f9addb: 의존성 업데이트
@@ -116,6 +143,17 @@
 
 - e23d70a: API 업데이트
 
+  - 결제 언어(`locale`) 필드를 빌링키 결제 입력에 추가
+  - 편의점 결제 상세 정보에 브랜드, 결제 확인/접수 번호, 결제 마감 시간 필드 추가
+  - 결제 예약 건 필터에 `isForTest` 추가
+  - 플랫폼 설정에 `supportsMultipleOrderTransfersPerPartner`, `adjustSettlementDateAfterHolidayIfEarlier`, `deductWht`, `settlementAmountType` 추가
+  - 플랫폼 정산건 생성 시 `settlementDate`(정산일)·`settlementTaxFreeAmount`(정산 면세 금액) 입력 및 `PlatformSettlementDateEarlierThanSettlementStartDateError` 에러 추가
+  - 플랫폼 지급 건에 공급가액·면세·부가세·실패 사유 등 필드 추가, 계좌 이체 필터 확장
+  - `PgProvider`에 `INICIS_JP`, `PAYLETTER_GLOBAL`, `PgCompany`에 `PAYLETTER`, `EasyPayProvider`에 `AMAZONPAY`, `RAKUTENPAY`, `DBARAI`, `AUPAY`, `MERPAY` 추가
+  - **[Breaking]** 플랫폼 업데이트 API(`updatePlatform`) 및 `Platform.settlementRule` 제거
+  - **[Breaking]** 계좌 이체 유형 `PlatformPartnerPayoutAccountTransfer`, `PlatformRemitAccountTransfer`를 `PlatformWithdrawalAccountTransfer`로 통합(`PlatformAccountTransferType.WITHDRAWAL`)
+  - **[Breaking]** `PlatformOrderSettlementAmount`의 `supply`, `taxFree`를 `settlementTaxFree`로 대체
+
 ### Patch Changes
 
 - da25b4f: 의존성 업데이트
@@ -125,6 +163,8 @@
 ### Minor Changes
 
 - 8086e4a: API 업데이트
+
+  - B2B 사업자 정보 다건 조회 API(`getB2bBusinessInfos`) 추가
 
 ### Patch Changes
 
@@ -137,6 +177,15 @@
 - 29fd545: additionalProperties가 Record 형식으로 처리되도록 수정
 - 29fd545: API 업데이트
 
+  - 본인인증 내역 다건 조회 API(`getIdentityVerifications`), 현금영수증 다건 조회 API(`getCashReceipts`) 추가
+  - 플랫폼 파트너 연동 사업자 연동/연동 해제(단건·일괄) API 추가
+  - 결제 완료 건에 `disputes`(분쟁 목록) 필드 추가
+  - 본인인증 내역에 `version` 필드, 요청 고객 정보에 `birthYear`, `birthMonth`, `birthDay` 필드 추가
+  - 현금영수증에 `statusUpdatedAt` 필드 추가
+  - 플랫폼 주문 정산 금액에 `userDefinedFormulas`(사용자 정의 수식 결과) 추가
+  - 본인인증 완료 고객 정보의 `birthDate`를 선택 필드로 변경
+  - **[Breaking]** 플랫폼 업데이트의 `roundType`, `settlementFormula` 및 관련 타입 제거, `AmountExceededType`을 `PlatformAmountExceededType`으로 이름 변경
+
 ### Patch Changes
 
 - 8f68742: 의존성 업데이트
@@ -147,6 +196,11 @@
 
 - 15de65b: 분쟁 웹훅 타입 변경
 - 15de65b: API 업데이트
+
+  - 편의점 결제수단(`PaymentMethodConvenienceStore`, `PaymentMethodType.CONVENIENCE_STORE`) 추가
+  - 결제 상품에 `link`(판매 링크) 필드 추가
+  - `PaymentWebhookTrigger`에 `DISPUTE_CREATED`, `DISPUTE_RESOLVED` 추가
+  - `PgProvider`에 `EXIMBAY_V2`, `EasyPayProvider`에 `PAYPAL`, `SMILEPAY`, `MIR`, `WECHAT`, `LINEPAY`, `KLARNA`, `GRABPAY`, `SHOPEEPAY`, `JKOPAY`, `PAYPAY` 추가
 
 ## 0.11.0
 
@@ -160,11 +214,23 @@
 
 - 8bee566: API 업데이트
 
+  - 현금영수증 발급 시 `businessRegistrationNumber`(사업자등록번호), `paymentMethod`(결제 수단) 필드 추가
+
 ## 0.9.0
 
 ### Minor Changes
 
 - b393159: API 업데이트
+
+  - 결제 시도 내역 조회 API(`getPaymentTransactions`) 추가
+  - 플랫폼 설정 조회/업데이트 API(`getPlatformSetting`, `updatePlatformSetting`) 및 사업자 조회 API(`getPlatformCompanyState`) 추가
+  - 빌링키 삭제 시 `reason` 파라미터 추가
+  - 결제 취소 시 `promotionDiscountRetainOption` 필드와 `NegativePromotionAdjustedCancelAmountError`, `PromotionDiscountRetainOptionShouldNotBeChangedError` 에러 추가
+  - 결제 취소 내역에 `trigger`(취소 요청 경로), 결제 대기 건에 `transactionId`, 계좌이체 결제수단에 `accountNumber` 필드 추가
+  - 플랫폼 파트너 연동 사업자 연결 상태 및 필터, `companyVerificationId` 입력, 관련 에러 추가
+  - **[Breaking]** 카드 프로모션의 `discountType`, `minPaymentAmount`를 `discountPolicy`, `recoverOption`으로 대체하고 `RemainedAmountLessThanPromotionMinPaymentAmountError` 제거
+  - **[Breaking]** `PlatformAccountStatus`의 `VERIFYING`, `EXPIRED`, `PlatformPartnerBusinessStatus`의 `VERIFY_FAILED`, `VERIFYING` 제거(`VERIFY_ERROR` 추가)
+  - **[Breaking]** `PlatformTransferSheetField`의 `SETTLEMENT_SUPPLY_AMOUNT`, `SETTLEMENT_TAX_FREE_AMOUNT`, `TAXATION_TYPE`, `INCOME_TYPE`, `TAXATION_TYPE_OR_INCOME_TYPE`을 `PARTNER_` 접두 값으로 변경
 - b393159: Webhook 모듈의 export 수정
 
 ### Patch Changes
@@ -197,6 +263,8 @@
 - 8ec15af: 전체 스키마 구조 변경
 - 8ec15af: API 업데이트
 
+  - 내부 변경
+
 ### Patch Changes
 
 - a88c9a4: 의존성 업데이트
@@ -228,6 +296,8 @@
 
 - 7955a39: API 업데이트
 
+  - **[Breaking]** 통계(analytics) API 및 B2B API 제거
+
 ### Patch Changes
 
 - 8be240c: README 수정
@@ -237,6 +307,12 @@
 ### Minor Changes
 
 - 97b9c9f: API 업데이트
+
+  - B2B API 경로를 `/b2b-preview`에서 `/b2b`로 변경하고 세금계산서 발행 승인, 국세청 즉시 전송, 인증서 유효성 검증, 파일 업로드 URL 생성 API 추가
+  - B2B API 전반에 `ForbiddenError` 추가
+  - 결제 예약 시 `PaymentScheduleAlreadyExistsError` 에러 추가
+  - **[Breaking]** 세금계산서 모델 재구성: 상태별 타입(`B2bTaxInvoiceIssued` 등)을 단일 `B2bTaxInvoice`로 통합, `taxType`→`taxationType` 등 필드 이름 변경, 품목 수량·단가를 `Decimal`로 변경, `B2bTaxInvoiceStatus` 값 변경
+  - **[Breaking]** 연동 사업자·담당자 필드 이름 변경(`name`→`companyName`, `ceoName`→`representativeName`, `id`→`loginId` 등) 및 인증서 `issuerDn`/`subjectDn`을 `issuerName`/`subjectName`으로 변경
 
 ## 0.4.0
 
