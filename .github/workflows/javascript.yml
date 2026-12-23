@@ -6,10 +6,14 @@ on:
       - "javascript/**"
       - ".github/workflows/javascript.yml"
       - "codegen/openapi.json"
+      # The release job versions every SDK from the root changesets (see below).
       - ".changeset/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - "python/package.json"
+      - "jvm/package.json"
+      - "scripts/sync-python-version.mjs"
 
 permissions: {}
 
@@ -75,6 +79,9 @@ jobs:
         run: pnpm install
       - name: Run tests
         run: pnpm test --silent
+  # Releases all three SDKs from the root .changeset directory. It lives in this
+  # workflow (not a separate release.yml) because npm trusted publishing is bound
+  # to this workflow file name.
   release:
     name: Release
     needs: [check, test]
@@ -85,8 +92,9 @@ jobs:
       url: https://www.npmjs.com/package/@portone/server-sdk
     permissions:
       pull-requests: write # changesets/action opens and updates the release PR.
-      contents: write # changesets/action pushes the version branch; stage-npm.sh pushes the js-v tag.
+      contents: write # changesets/action pushes the version branch; the JS postpublish and the step below create release tags.
       id-token: write # npm trusted publishing (staging) and provenance.
+      actions: write # Dispatch the Python/JVM workflows on their new release tags.
     steps:
       - name: Checkout Repo
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
@@ -110,9 +118,32 @@ jobs:
         run: pnpm install
 
       - name: Create Release Pull Request or stage to npm
+        id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
+          version-script: pnpm run version
           publish-script: pnpm stage publish --recursive --access public --provenance --report-summary
+
+      # A tag pushed with GITHUB_TOKEN does not trigger push workflows, so dispatch
+      # the tag-driven Python/JVM release workflows explicitly. Skips existing tags.
+      - name: Tag and dispatch Python/JVM releases
+        if: steps.changesets.outputs.has-changesets == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release() {
+            local tag="$1" workflow="$2"
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --silent 2>/dev/null; then
+              echo "$tag already exists"
+              return
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$tag"
+            echo "Created $tag and dispatched $workflow"
+          }
+          release "py-v$(jq -r .version python/package.json)" python.yml
+          release "jvm-v$(jq -r .version jvm/package.json)" jvm.yml
 
       - name: Notify Slack after successful npm staging
         env:

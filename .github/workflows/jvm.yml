@@ -6,6 +6,8 @@ on:
       - "jvm/**"
       - ".github/workflows/jvm.yml"
       - "codegen/openapi.json"
+  # The JavaScript workflow's release job dispatches this on a new release tag.
+  workflow_dispatch: {}
 
 permissions: {}
 
