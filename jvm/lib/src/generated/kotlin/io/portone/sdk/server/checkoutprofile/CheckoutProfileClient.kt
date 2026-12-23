@@ -78,8 +78,8 @@ public class CheckoutProfileClient(
       url {
         this.appendPathSegments("checkout-profiles", "evaluate")
         this.parameters.append("profileKey", profileKey.toString())
-        this.parameters.append("country", country.toString())
-        this.parameters.append("currency", currency.toString())
+        this.parameters.append("country", country.value)
+        this.parameters.append("currency", currency.value)
         this.parameters.append("amount", amount.toString())
       }
       headers {

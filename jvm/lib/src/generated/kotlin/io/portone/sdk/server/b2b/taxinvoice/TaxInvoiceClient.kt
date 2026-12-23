@@ -817,7 +817,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "attach-file")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -893,7 +893,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "attachments", attachmentId.toString())
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -964,7 +964,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "attachments")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1046,7 +1046,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "cancel-issuance")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1132,7 +1132,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "cancel-request")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1223,7 +1223,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "issue")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1306,7 +1306,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "pdf-download-url")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1387,7 +1387,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "popup-url")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (includeMenu != null) this.parameters.append("includeMenu", includeMenu.toString())
         if (test != null) this.parameters.append("test", test.toString())
       }
@@ -1465,7 +1465,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "print-url")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1547,7 +1547,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "refuse-request")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1628,7 +1628,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "request")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1711,7 +1711,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString(), "send-to-nts")
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1788,7 +1788,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString())
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {
@@ -1864,7 +1864,7 @@ public class TaxInvoiceClient(
       url {
         this.appendApiPathSegments("b2b", "tax-invoices", taxInvoiceKey.toString())
         if (brn != null) this.parameters.append("brn", brn.toString())
-        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.toString())
+        if (taxInvoiceKeyType != null) this.parameters.append("taxInvoiceKeyType", taxInvoiceKeyType.value)
         if (test != null) this.parameters.append("test", test.toString())
       }
       headers {

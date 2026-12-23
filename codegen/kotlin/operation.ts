@@ -198,7 +198,7 @@ export function writeOperation(
         switch (pathParam.type) {
           case "string":
             return `${name}.toString()`
-          case "ref":
+          case "ref": {
             const entity = entityMap.get(pathParam.value)
             if (entity == null) {
               throw new Error("unrecognized param ref", {
@@ -213,6 +213,7 @@ export function writeOperation(
                   cause: { parameter: pathParam },
                 })
             }
+          }
           default:
             throw new Error("unsupported path parameter type", {
               cause: { parameter: pathParam },
@@ -231,15 +232,14 @@ export function writeOperation(
     writer.writeLine(`this.appendPathSegments(${path})`)
   }
   for (const property of operation.params.query) {
-    if (property.required) {
-      writer.writeLine(
-        `this.parameters.append("${property.name}", ${property.name}.toString())`,
-      )
-    } else {
-      writer.writeLine(
-        `if (${property.name} != null) this.parameters.append("${property.name}", ${property.name}.toString())`,
-      )
-    }
+    const name = filterName(property.name)
+    const isEnum = property.type === "ref" &&
+      entityMap.get(property.value)?.type === "enum"
+    const value = isEnum ? `${name}.value` : `${name}.toString()`
+    const guard = property.required ? "" : `if (${name} != null) `
+    writer.writeLine(
+      `${guard}this.parameters.append("${property.name}", ${value})`,
+    )
   }
   if (operation.params.body && !canHaveBody) {
     crossRef.add("kotlinx.serialization.encodeToString")

@@ -563,7 +563,7 @@ public class BillingKeyClient(
         this.appendApiPathSegments("billing-keys", billingKey.toString())
         if (storeId != null) this.parameters.append("storeId", storeId.toString())
         if (reason != null) this.parameters.append("reason", reason.toString())
-        if (requester != null) this.parameters.append("requester", requester.toString())
+        if (requester != null) this.parameters.append("requester", requester.value)
         if (skipWebhook != null) this.parameters.append("skipWebhook", skipWebhook.toString())
       }
       headers {
