@@ -45,6 +45,9 @@ const portoneClient = PortOneClient({ secret: PORTONE_API_SECRET });
 portoneClient.payment.getPayment(/* ... */);
 ```
 
+`storeId`가 선택인 API는 호출할 때 지정한 `storeId`를 우선 사용합니다.
+이를 생략하면 쿼리와 요청 본문 모두 Client에 설정한 `storeId`를 사용합니다.
+
 Client의 각 함수는 함수마다 고유한 타입의 Error을 발생시킬 수 있습니다. Error의
 data 필드는 서버로부터 받은 오류 응답값을 나타내며, data.type 필드를 통해 오류의
 상세 원인을 파악하실 수 있습니다.

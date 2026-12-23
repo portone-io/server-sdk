@@ -292,7 +292,7 @@ export function SubscriptionClient(init: PortOneClientInit): SubscriptionClient 
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -375,7 +375,7 @@ export function SubscriptionClient(init: PortOneClientInit): SubscriptionClient 
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -437,7 +437,7 @@ export function SubscriptionClient(init: PortOneClientInit): SubscriptionClient 
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -512,7 +512,7 @@ export function SubscriptionClient(init: PortOneClientInit): SubscriptionClient 
 				appliesTo,
 			})
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 				["requestBody", requestBody],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
@@ -543,7 +543,7 @@ export function SubscriptionClient(init: PortOneClientInit): SubscriptionClient 
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -615,7 +615,7 @@ export function SubscriptionClient(init: PortOneClientInit): SubscriptionClient 
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
@@ -645,7 +645,7 @@ export function SubscriptionClient(init: PortOneClientInit): SubscriptionClient 
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")

@@ -38,7 +38,7 @@ export function PaymentScheduleClient(init: PortOneClientInit): PaymentScheduleC
 				storeId,
 			} = options
 			const query = [
-				["storeId", storeId],
+				["storeId", storeId ?? init.storeId],
 			]
 				.flatMap(([key, value]) => value == null ? [] : `${key}=${encodeURIComponent(value)}`)
 				.join("&")
