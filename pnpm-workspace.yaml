@@ -1,0 +1,6 @@
+packages:
+  - javascript
+  - python
+  - jvm
+allowBuilds:
+  esbuild: true
