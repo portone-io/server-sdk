@@ -19,6 +19,6 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!src/generated", "!package.json", "!.changeset"]
+		"includes": ["**", "!src/generated", "!package.json"]
 	}
 }

@@ -6,6 +6,10 @@ on:
       - "javascript/**"
       - ".github/workflows/javascript.yml"
       - "codegen/openapi.json"
+      - ".changeset/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
 
 permissions: {}
 
@@ -31,13 +35,13 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: ./javascript/package.json
+          package_json_file: ./package.json
       - name: Setup Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: javascript/.node-version
           cache: pnpm
-          cache-dependency-path: ./javascript/pnpm-lock.yaml
+          cache-dependency-path: ./pnpm-lock.yaml
       - name: Install Dependencies
         run: pnpm install
       - name: Run biome check
@@ -60,13 +64,13 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: ./javascript/package.json
+          package_json_file: ./package.json
       - name: Setup Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: javascript/.node-version
           cache: pnpm
-          cache-dependency-path: ./javascript/pnpm-lock.yaml
+          cache-dependency-path: ./pnpm-lock.yaml
       - name: Install Dependencies
         run: pnpm install
       - name: Run tests
@@ -79,9 +83,6 @@ jobs:
     environment:
       name: NPM
       url: https://www.npmjs.com/package/@portone/server-sdk
-    defaults:
-      run:
-        working-directory: ./javascript
     permissions:
       pull-requests: write # changesets/action opens and updates the release PR.
       contents: write # changesets/action pushes the version branch; stage-npm.sh pushes the js-v tag.
@@ -95,7 +96,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          package_json_file: ./javascript/package.json
+          package_json_file: ./package.json
 
       - name: Setup Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
@@ -103,7 +104,7 @@ jobs:
           # provenance requires node>=24
           node-version-file: javascript/.node-version
           cache: pnpm
-          cache-dependency-path: ./javascript/pnpm-lock.yaml
+          cache-dependency-path: ./pnpm-lock.yaml
 
       - name: Install Dependencies
         run: pnpm install
@@ -111,7 +112,6 @@ jobs:
       - name: Create Release Pull Request or stage to npm
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          cwd: ${{ github.workspace }}/javascript
           publish-script: pnpm stage publish --recursive --access public --provenance --report-summary
 
       - name: Notify Slack after successful npm staging

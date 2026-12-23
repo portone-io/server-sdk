@@ -1,2 +1,4 @@
+packages:
+  - javascript
 allowBuilds:
   esbuild: true
