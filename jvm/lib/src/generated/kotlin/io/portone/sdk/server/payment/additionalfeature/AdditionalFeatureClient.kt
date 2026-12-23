@@ -86,7 +86,7 @@ public class AdditionalFeatureClient(
         this.appendPathSegments("payment-gateways", "card-promotion")
         this.parameters.append("channelKey", channelKey.toString())
         this.parameters.append("amount", amount.toString())
-        if (cardCompany != null) this.parameters.append("cardCompany", cardCompany.toString())
+        if (cardCompany != null) this.parameters.append("cardCompany", cardCompany.value)
       }
       headers {
         this.append(HttpHeaders.Authorization, "PortOne $apiSecret")
