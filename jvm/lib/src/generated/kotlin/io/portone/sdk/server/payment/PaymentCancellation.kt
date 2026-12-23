@@ -29,8 +29,14 @@ public sealed interface PaymentCancellation {
     public val taxFreeAmount: Long
     /** 취소 금액 중 부가세액 */
     public val vatAmount: Long
-    /** 적립형 포인트의 환불 금액 */
+    /**
+     * 취소 금액 중 간편결제 할인 금액
+     *
+     * 간편결제 내에서 적용된 할인에 해당하는 취소 금액입니다.
+     */
     public val easyPayDiscountAmount: Long?
+    /** 취소 금액 중 KCP 쿠폰 할인 금액 */
+    public val kcpCouponDiscountAmount: Long?
     /** 취소 사유 */
     public val reason: String
     /** 취소 시점 */

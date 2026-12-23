@@ -36,7 +36,13 @@ class SucceededPaymentCancellation:
     """PG사 결제 취소 내역 아이디
     """
     easy_pay_discount_amount: Optional[int] = field(default=None)
-    """적립형 포인트의 환불 금액
+    """취소 금액 중 간편결제 할인 금액
+
+    간편결제 내에서 적용된 할인에 해당하는 취소 금액입니다.
+    (int64)
+    """
+    kcp_coupon_discount_amount: Optional[int] = field(default=None)
+    """취소 금액 중 KCP 쿠폰 할인 금액
     (int64)
     """
     cancelled_at: Optional[str] = field(default=None)
@@ -45,6 +51,11 @@ class SucceededPaymentCancellation:
     """
     receipt_url: Optional[str] = field(default=None)
     """취소 영수증 URL
+    """
+    receipt_url_without_authentication: Optional[str] = field(default=None)
+    """본인인증 없이 열람 가능한 취소 영수증 URL
+
+    나이스정보통신에서 제공합니다. 이용시 사전 협의가 필요합니다.
     """
     trigger: Optional[Trigger] = field(default=None)
     """취소 요청 경로
@@ -66,10 +77,14 @@ def _serialize_succeeded_payment_cancellation(obj: SucceededPaymentCancellation)
         entity["pgCancellationId"] = obj.pg_cancellation_id
     if obj.easy_pay_discount_amount is not None:
         entity["easyPayDiscountAmount"] = obj.easy_pay_discount_amount
+    if obj.kcp_coupon_discount_amount is not None:
+        entity["kcpCouponDiscountAmount"] = obj.kcp_coupon_discount_amount
     if obj.cancelled_at is not None:
         entity["cancelledAt"] = obj.cancelled_at
     if obj.receipt_url is not None:
         entity["receiptUrl"] = obj.receipt_url
+    if obj.receipt_url_without_authentication is not None:
+        entity["receiptUrlWithoutAuthentication"] = obj.receipt_url_without_authentication
     if obj.trigger is not None:
         entity["trigger"] = _serialize_trigger(obj.trigger)
     return entity
@@ -125,6 +140,12 @@ def _deserialize_succeeded_payment_cancellation(obj: Any) -> SucceededPaymentCan
             raise ValueError("Expected int for easy_pay_discount_amount")
     else:
         easy_pay_discount_amount = None
+    if "kcpCouponDiscountAmount" in obj:
+        kcp_coupon_discount_amount = obj["kcpCouponDiscountAmount"]
+        if not isinstance(kcp_coupon_discount_amount, int):
+            raise ValueError("Expected int for kcp_coupon_discount_amount")
+    else:
+        kcp_coupon_discount_amount = None
     if "cancelledAt" in obj:
         cancelled_at = obj["cancelledAt"]
         if not isinstance(cancelled_at, str):
@@ -137,9 +158,15 @@ def _deserialize_succeeded_payment_cancellation(obj: Any) -> SucceededPaymentCan
             raise ValueError("Expected str for receipt_url")
     else:
         receipt_url = None
+    if "receiptUrlWithoutAuthentication" in obj:
+        receipt_url_without_authentication = obj["receiptUrlWithoutAuthentication"]
+        if not isinstance(receipt_url_without_authentication, str):
+            raise ValueError("Expected str for receipt_url_without_authentication")
+    else:
+        receipt_url_without_authentication = None
     if "trigger" in obj:
         trigger = obj["trigger"]
         trigger = _deserialize_trigger(trigger)
     else:
         trigger = None
-    return SucceededPaymentCancellation(id, total_amount, tax_free_amount, vat_amount, reason, requested_at, pg_cancellation_id, easy_pay_discount_amount, cancelled_at, receipt_url, trigger)
+    return SucceededPaymentCancellation(id, total_amount, tax_free_amount, vat_amount, reason, requested_at, pg_cancellation_id, easy_pay_discount_amount, kcp_coupon_discount_amount, cancelled_at, receipt_url, receipt_url_without_authentication, trigger)

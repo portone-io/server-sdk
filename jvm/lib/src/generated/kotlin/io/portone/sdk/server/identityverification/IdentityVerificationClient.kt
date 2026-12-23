@@ -6,6 +6,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.`get`
 import io.ktor.client.request.accept
+import io.ktor.client.request.delete
 import io.ktor.client.request.headers
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -21,6 +22,8 @@ import io.portone.sdk.server.errors.ChannelNotFoundError
 import io.portone.sdk.server.errors.ChannelNotFoundException
 import io.portone.sdk.server.errors.ConfirmIdentityVerificationError
 import io.portone.sdk.server.errors.ConfirmIdentityVerificationException
+import io.portone.sdk.server.errors.DeleteIdentityVerificationError
+import io.portone.sdk.server.errors.DeleteIdentityVerificationException
 import io.portone.sdk.server.errors.ForbiddenError
 import io.portone.sdk.server.errors.ForbiddenException
 import io.portone.sdk.server.errors.GetIdentityVerificationError
@@ -35,6 +38,8 @@ import io.portone.sdk.server.errors.IdentityVerificationNotFoundError
 import io.portone.sdk.server.errors.IdentityVerificationNotFoundException
 import io.portone.sdk.server.errors.IdentityVerificationNotSentError
 import io.portone.sdk.server.errors.IdentityVerificationNotSentException
+import io.portone.sdk.server.errors.IdentityVerificationNotVerifiedError
+import io.portone.sdk.server.errors.IdentityVerificationNotVerifiedException
 import io.portone.sdk.server.errors.InvalidRequestError
 import io.portone.sdk.server.errors.InvalidRequestException
 import io.portone.sdk.server.errors.MaxTransactionCountReachedError
@@ -50,6 +55,7 @@ import io.portone.sdk.server.errors.UnauthorizedException
 import io.portone.sdk.server.errors.UnknownException
 import io.portone.sdk.server.identityverification.ConfirmIdentityVerificationBody
 import io.portone.sdk.server.identityverification.ConfirmIdentityVerificationResponse
+import io.portone.sdk.server.identityverification.DeleteIdentityVerificationResponse
 import io.portone.sdk.server.identityverification.GetIdentityVerificationsBody
 import io.portone.sdk.server.identityverification.GetIdentityVerificationsResponse
 import io.portone.sdk.server.identityverification.IdentityVerification
@@ -373,9 +379,66 @@ public class IdentityVerificationClient(
 
 
   /**
+   * 본인인증 삭제
+   *
+   * 인증 완료된 본인인증 건을 개인정보와 함께 삭제합니다. 상점의 보관기간 설정과 관계없이 즉시 적용되며 되돌릴 수 없습니다.
+   *
+   * @param identityVerificationId
+   * 본인인증 아이디
+   *
+   * @throws DeleteIdentityVerificationException
+   */
+  @JvmName("deleteIdentityVerificationSuspend")
+  public suspend fun deleteIdentityVerification(
+    identityVerificationId: String,
+  ): DeleteIdentityVerificationResponse {
+    val httpResponse = client.delete(apiBase) {
+      url {
+        this.appendApiPathSegments("identity-verifications", identityVerificationId.toString())
+        if (storeId != null) this.parameters.append("storeId", storeId.toString())
+      }
+      headers {
+        this.append(HttpHeaders.Authorization, "PortOne $apiSecret")
+      }
+      this.accept(ContentType.Application.Json)
+      this.userAgent(USER_AGENT)
+    }
+    if (httpResponse.status.value !in 200..299) {
+      val httpBody = httpResponse.body<String>()
+      val httpBodyDecoded = try {
+        json.decodeFromString<DeleteIdentityVerificationError.Recognized>(httpBody)
+      }
+      catch (_: Exception) {
+        throw UnknownException("Unknown API error (HTTP ${httpResponse.status.value})")
+      }
+      when (httpBodyDecoded) {
+        is ForbiddenError -> throw ForbiddenException(httpBodyDecoded)
+        is IdentityVerificationNotFoundError -> throw IdentityVerificationNotFoundException(httpBodyDecoded)
+        is IdentityVerificationNotVerifiedError -> throw IdentityVerificationNotVerifiedException(httpBodyDecoded)
+        is InvalidRequestError -> throw InvalidRequestException(httpBodyDecoded)
+        is UnauthorizedError -> throw UnauthorizedException(httpBodyDecoded)
+      }
+    }
+    val httpBody = httpResponse.body<String>()
+    return try {
+      json.decodeFromString<DeleteIdentityVerificationResponse>(httpBody)
+    }
+    catch (_: Exception) {
+      throw UnknownException("Unknown API response (HTTP ${httpResponse.status.value})")
+    }
+  }
+
+  /** @suppress */
+  @JvmName("deleteIdentityVerification")
+  public fun deleteIdentityVerificationFuture(
+    identityVerificationId: String,
+  ): CompletableFuture<DeleteIdentityVerificationResponse> = GlobalScope.future { deleteIdentityVerification(identityVerificationId) }
+
+
+  /**
    * 본인인증 내역 다건 조회
    *
-   * 주어진 조건에 맞는 본인인증 내역들을 페이지 기반으로 조회합니다.
+   * 주어진 조건에 맞는 본인인증 내역들을 페이지 기반으로 조회합니다. 이용시 tech.support@portone.io에 이용 목적과 기간을 보내 주세요.
    *
    * @param page
    * 요청할 페이지 정보

@@ -1,6 +1,6 @@
 package io.portone.sdk.server.payment.cashreceipt
 
-import io.portone.sdk.server.payment.cashreceipt.IssueCashReceiptCustomerInputIdentityNumberType
+import io.portone.sdk.server.common.IssueCashReceiptCustomerInputIdentityNumberType
 import kotlin.String
 import kotlinx.serialization.Serializable
 

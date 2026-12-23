@@ -27,6 +27,7 @@ internal sealed interface ConfirmPaymentwallDeliveryError {
 internal object ConfirmPaymentwallDeliveryErrorSerializer : JsonContentPolymorphicSerializer<ConfirmPaymentwallDeliveryError>(ConfirmPaymentwallDeliveryError::class) {
   override fun selectDeserializer(element: JsonElement): KSerializer<out ConfirmPaymentwallDeliveryError> =
     when (element.jsonObject["type"]?.jsonPrimitive?.contentOrNull) {
+      "FORBIDDEN" -> ForbiddenError.serializer()
       "INVALID_REQUEST" -> InvalidRequestError.serializer()
       "PAYMENT_NOT_FOUND" -> PaymentNotFoundError.serializer()
       "UNAUTHORIZED" -> UnauthorizedError.serializer()

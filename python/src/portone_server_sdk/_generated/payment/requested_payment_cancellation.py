@@ -36,7 +36,13 @@ class RequestedPaymentCancellation:
     """PG사 결제 취소 내역 아이디
     """
     easy_pay_discount_amount: Optional[int] = field(default=None)
-    """적립형 포인트의 환불 금액
+    """취소 금액 중 간편결제 할인 금액
+
+    간편결제 내에서 적용된 할인에 해당하는 취소 금액입니다.
+    (int64)
+    """
+    kcp_coupon_discount_amount: Optional[int] = field(default=None)
+    """취소 금액 중 KCP 쿠폰 할인 금액
     (int64)
     """
     cancelled_at: Optional[str] = field(default=None)
@@ -63,6 +69,8 @@ def _serialize_requested_payment_cancellation(obj: RequestedPaymentCancellation)
         entity["pgCancellationId"] = obj.pg_cancellation_id
     if obj.easy_pay_discount_amount is not None:
         entity["easyPayDiscountAmount"] = obj.easy_pay_discount_amount
+    if obj.kcp_coupon_discount_amount is not None:
+        entity["kcpCouponDiscountAmount"] = obj.kcp_coupon_discount_amount
     if obj.cancelled_at is not None:
         entity["cancelledAt"] = obj.cancelled_at
     if obj.trigger is not None:
@@ -120,6 +128,12 @@ def _deserialize_requested_payment_cancellation(obj: Any) -> RequestedPaymentCan
             raise ValueError("Expected int for easy_pay_discount_amount")
     else:
         easy_pay_discount_amount = None
+    if "kcpCouponDiscountAmount" in obj:
+        kcp_coupon_discount_amount = obj["kcpCouponDiscountAmount"]
+        if not isinstance(kcp_coupon_discount_amount, int):
+            raise ValueError("Expected int for kcp_coupon_discount_amount")
+    else:
+        kcp_coupon_discount_amount = None
     if "cancelledAt" in obj:
         cancelled_at = obj["cancelledAt"]
         if not isinstance(cancelled_at, str):
@@ -131,4 +145,4 @@ def _deserialize_requested_payment_cancellation(obj: Any) -> RequestedPaymentCan
         trigger = _deserialize_trigger(trigger)
     else:
         trigger = None
-    return RequestedPaymentCancellation(id, total_amount, tax_free_amount, vat_amount, reason, requested_at, pg_cancellation_id, easy_pay_discount_amount, cancelled_at, trigger)
+    return RequestedPaymentCancellation(id, total_amount, tax_free_amount, vat_amount, reason, requested_at, pg_cancellation_id, easy_pay_discount_amount, kcp_coupon_discount_amount, cancelled_at, trigger)

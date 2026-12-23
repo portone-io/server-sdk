@@ -28,6 +28,7 @@
     "./b2b": "./src/generated/b2b/index.ts",
     "./b2b/counterparty": "./src/generated/b2b/counterparty/index.ts",
     "./b2b/taxInvoice": "./src/generated/b2b/taxInvoice/index.ts",
+    "./checkoutProfile": "./src/generated/checkoutProfile/index.ts",
     "./common": "./src/generated/common/index.ts",
     "./identityVerification": "./src/generated/identityVerification/index.ts",
     "./payment": "./src/generated/payment/index.ts",
@@ -36,6 +37,7 @@
     "./payment/cashReceipt": "./src/generated/payment/cashReceipt/index.ts",
     "./payment/paymentSchedule": "./src/generated/payment/paymentSchedule/index.ts",
     "./payment/promotion": "./src/generated/payment/promotion/index.ts",
+    "./paymentSession": "./src/generated/paymentSession/index.ts",
     "./pgSpecific": "./src/generated/pgSpecific/index.ts",
     "./platform": "./src/generated/platform/index.ts",
     "./platform/account": "./src/generated/platform/account/index.ts",
@@ -48,7 +50,14 @@
     "./platform/payout": "./src/generated/platform/payout/index.ts",
     "./platform/policy": "./src/generated/platform/policy/index.ts",
     "./platform/transfer": "./src/generated/platform/transfer/index.ts",
-    "./reconciliation": "./src/generated/reconciliation/index.ts"
+    "./reconciliation": "./src/generated/reconciliation/index.ts",
+    "./smartRouting": "./src/generated/smartRouting/index.ts",
+    "./subscription": "./src/generated/subscription/index.ts",
+    "./subscription/customer": "./src/generated/subscription/customer/index.ts",
+    "./subscription/discount": "./src/generated/subscription/discount/index.ts",
+    "./subscription/invoice": "./src/generated/subscription/invoice/index.ts",
+    "./subscription/invoiceEmailTemplate": "./src/generated/subscription/invoiceEmailTemplate/index.ts",
+    "./subscription/product": "./src/generated/subscription/product/index.ts"
   },
   "publishConfig": {
     "exports": {
@@ -81,6 +90,11 @@
         "types": "./dist/generated/b2b/taxInvoice/index.d.ts",
         "require": "./dist/generated/b2b/taxInvoice/index.cjs",
         "import": "./dist/generated/b2b/taxInvoice/index.mjs"
+      },
+      "./checkoutProfile": {
+        "types": "./dist/generated/checkoutProfile/index.d.ts",
+        "require": "./dist/generated/checkoutProfile/index.cjs",
+        "import": "./dist/generated/checkoutProfile/index.mjs"
       },
       "./common": {
         "types": "./dist/generated/common/index.d.ts",
@@ -121,6 +135,11 @@
         "types": "./dist/generated/payment/promotion/index.d.ts",
         "require": "./dist/generated/payment/promotion/index.cjs",
         "import": "./dist/generated/payment/promotion/index.mjs"
+      },
+      "./paymentSession": {
+        "types": "./dist/generated/paymentSession/index.d.ts",
+        "require": "./dist/generated/paymentSession/index.cjs",
+        "import": "./dist/generated/paymentSession/index.mjs"
       },
       "./pgSpecific": {
         "types": "./dist/generated/pgSpecific/index.d.ts",
@@ -186,6 +205,41 @@
         "types": "./dist/generated/reconciliation/index.d.ts",
         "require": "./dist/generated/reconciliation/index.cjs",
         "import": "./dist/generated/reconciliation/index.mjs"
+      },
+      "./smartRouting": {
+        "types": "./dist/generated/smartRouting/index.d.ts",
+        "require": "./dist/generated/smartRouting/index.cjs",
+        "import": "./dist/generated/smartRouting/index.mjs"
+      },
+      "./subscription": {
+        "types": "./dist/generated/subscription/index.d.ts",
+        "require": "./dist/generated/subscription/index.cjs",
+        "import": "./dist/generated/subscription/index.mjs"
+      },
+      "./subscription/customer": {
+        "types": "./dist/generated/subscription/customer/index.d.ts",
+        "require": "./dist/generated/subscription/customer/index.cjs",
+        "import": "./dist/generated/subscription/customer/index.mjs"
+      },
+      "./subscription/discount": {
+        "types": "./dist/generated/subscription/discount/index.d.ts",
+        "require": "./dist/generated/subscription/discount/index.cjs",
+        "import": "./dist/generated/subscription/discount/index.mjs"
+      },
+      "./subscription/invoice": {
+        "types": "./dist/generated/subscription/invoice/index.d.ts",
+        "require": "./dist/generated/subscription/invoice/index.cjs",
+        "import": "./dist/generated/subscription/invoice/index.mjs"
+      },
+      "./subscription/invoiceEmailTemplate": {
+        "types": "./dist/generated/subscription/invoiceEmailTemplate/index.d.ts",
+        "require": "./dist/generated/subscription/invoiceEmailTemplate/index.cjs",
+        "import": "./dist/generated/subscription/invoiceEmailTemplate/index.mjs"
+      },
+      "./subscription/product": {
+        "types": "./dist/generated/subscription/product/index.d.ts",
+        "require": "./dist/generated/subscription/product/index.cjs",
+        "import": "./dist/generated/subscription/product/index.mjs"
       }
     }
   },

@@ -3,6 +3,7 @@ import type { Unrecognized } from "./../../utils/unrecognized"
 import { USER_AGENT, type PortOneClientInit } from "../../client"
 import type { ConfirmPaymentwallDeliveryResponse } from "../../generated/pgSpecific/ConfirmPaymentwallDeliveryResponse"
 import type { Country } from "../../generated/common/Country"
+import type { ForbiddenError } from "../../generated/common/ForbiddenError"
 import type { GetKakaopayPaymentOrderResponse } from "../../generated/pgSpecific/GetKakaopayPaymentOrderResponse"
 import type { InvalidRequestError } from "../../generated/common/InvalidRequestError"
 import type { PaymentNotFoundError } from "../../generated/common/PaymentNotFoundError"
@@ -267,9 +268,9 @@ export class GetKakaopayPaymentOrderError extends PgSpecificError {
 	}
 }
 export class ConfirmPaymentwallDeliveryError extends PgSpecificError {
-	declare readonly data: InvalidRequestError | PaymentNotFoundError | UnauthorizedError | { readonly type: Unrecognized }
+	declare readonly data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | UnauthorizedError | { readonly type: Unrecognized }
 	/** @ignore */
-	constructor(data: InvalidRequestError | PaymentNotFoundError | UnauthorizedError | { readonly type: Unrecognized }) {
+	constructor(data: ForbiddenError | InvalidRequestError | PaymentNotFoundError | UnauthorizedError | { readonly type: Unrecognized }) {
 		super(data)
 		Object.setPrototypeOf(this, ConfirmPaymentwallDeliveryError.prototype)
 		this.name = "ConfirmPaymentwallDeliveryError"

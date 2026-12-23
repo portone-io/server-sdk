@@ -2,6 +2,8 @@ package io.portone.sdk.server
 
 import com.sun.net.httpserver.Headers
 import com.sun.net.httpserver.HttpServer
+import io.portone.sdk.server.common.Country
+import io.portone.sdk.server.common.Currency
 import io.portone.sdk.server.common.PageInput
 import io.portone.sdk.server.errors.PaymentAlreadyCancelledException
 import io.portone.sdk.server.errors.PaymentNotFoundException
@@ -9,6 +11,7 @@ import io.portone.sdk.server.errors.UnknownException
 import io.portone.sdk.server.payment.CancelledPayment
 import io.portone.sdk.server.payment.GetPaymentsResponse
 import io.portone.sdk.server.payment.PaymentClient
+import io.portone.sdk.server.paymentsession.PaymentSessionClient
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.assertThrows
@@ -106,6 +109,32 @@ class ClientTest {
                 assertEquals("$message (HTTP $code)", error.message)
                 assertRequest("GET", "/payments", "requestBody={}")
             }
+        }
+
+    @Test
+    fun testCreatePaymentSessionUsesRequiredStoreId() =
+        runTest {
+            response = """{"sessionId":"session-1","url":"https://example.com/checkout","expiresAt":"2026-01-01T00:00:00Z"}"""
+            PaymentSessionClient("test-secret", "http://127.0.0.1:${server.address.port}", "default").use { sessions ->
+                sessions.createPaymentSession(
+                    storeId = "requested",
+                    paymentId = "payment-1",
+                    profileKey = "profile",
+                    country = Country.Kr,
+                    currency = Currency.Krw,
+                    totalAmount = 1000,
+                    orderName = "Test order",
+                )
+            }
+            assertRequest(
+                "POST",
+                "/payment-sessions",
+                body =
+                    """{
+                        "storeId":"requested","paymentId":"payment-1","profileKey":"profile",
+                        "country":"KR","currency":"KRW","totalAmount":1000,"orderName":"Test order"
+                    }""",
+            )
         }
 
     @Test

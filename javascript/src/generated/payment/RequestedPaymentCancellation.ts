@@ -23,10 +23,17 @@ export type RequestedPaymentCancellation = {
 	 */
 	vatAmount: number
 	/**
-	 * 적립형 포인트의 환불 금액
+	 * 취소 금액 중 간편결제 할인 금액
+	 *
+	 * 간편결제 내에서 적용된 할인에 해당하는 취소 금액입니다.
 	 * (int64)
 	 */
 	easyPayDiscountAmount?: number
+	/**
+	 * 취소 금액 중 KCP 쿠폰 할인 금액
+	 * (int64)
+	 */
+	kcpCouponDiscountAmount?: number
 	/** 취소 사유 */
 	reason: string
 	/**
