@@ -1,0 +1,6 @@
+{
+  "name": "@portone/server-sdk-python",
+  "version": "0.21.2",
+  "private": true,
+  "description": "Version and changelog tracking for the Python SDK (portone-server-sdk on PyPI). Not published to npm."
+}

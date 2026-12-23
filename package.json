@@ -1,6 +1,9 @@
 {
   "name": "server-sdk-root",
   "private": true,
+  "scripts": {
+    "version": "changeset version && node scripts/sync-python-version.mjs"
+  },
   "devDependencies": {
     "@changesets/cli": "^3.0.3"
   },
