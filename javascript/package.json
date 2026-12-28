@@ -258,7 +258,7 @@
     "@vitest/ui": "^3.1.4",
     "jsr": "^0.13.5",
     "typedoc": "^0.28.16",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "unbuild": "^3.6.1",
     "vitest": "^3.1.4"
   },
